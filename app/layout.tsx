@@ -16,7 +16,8 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument",
 });
 
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
+// Labels only ever use the regular weight: a single static file is lighter than the variable font.
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-jetbrains" });
 
 const TITLE = `${personal.name} — ${personal.role}`;
 const DESCRIPTION =
