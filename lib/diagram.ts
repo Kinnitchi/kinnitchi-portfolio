@@ -298,7 +298,8 @@ interface Box {
 
 const hasCaptionAbove = (n: PositionedNode): boolean =>
   (n.kind === "gateway" || n.kind === "parallel") && n.label.trim() !== "";
-const hasCaptionBelow = (n: PositionedNode): boolean => (n.kind === "start" || n.kind === "end") && n.label.trim() !== "";
+const hasCaptionBelow = (n: PositionedNode): boolean =>
+  (n.kind === "start" || n.kind === "end") && n.label.trim() !== "";
 
 function nodeBox(node: PositionedNode, m: LabelMetrics): Box {
   const captioned = hasCaptionAbove(node) || hasCaptionBelow(node);
@@ -322,7 +323,12 @@ function edgeBoxes(edge: PositionedEdge, m: LabelMetrics): Box[] {
   const label =
     edge.points[0].x === edge.points[1].x
       ? { x1: x, x2: x + m.edgeLabelGap + textWidth, y1: y - m.edgeLabelHeight / 2, y2: y + m.edgeLabelHeight / 2 }
-      : { x1: x - textWidth / 2, x2: x + textWidth / 2, y1: y - m.edgeLabelGap - m.edgeLabelHeight, y2: y - m.edgeLabelGap };
+      : {
+          x1: x - textWidth / 2,
+          x2: x + textWidth / 2,
+          y1: y - m.edgeLabelGap - m.edgeLabelHeight,
+          y2: y - m.edgeLabelGap,
+        };
 
   return [...points, label];
 }

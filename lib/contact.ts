@@ -21,11 +21,7 @@ const L = CONTACT_LIMITS;
 
 export const contactSchema = z.object({
   name: z.string().trim().min(L.nameMin, "Informe seu nome.").max(L.nameMax, `Use no máximo ${L.nameMax} caracteres.`),
-  email: z
-    .string()
-    .trim()
-    .max(L.emailMax, "Informe um e-mail válido.")
-    .pipe(z.email("Informe um e-mail válido.")),
+  email: z.string().trim().max(L.emailMax, "Informe um e-mail válido.").pipe(z.email("Informe um e-mail válido.")),
   message: z
     .string()
     .trim()
@@ -66,7 +62,11 @@ export function isHoneypotFilled(input: unknown): boolean {
 
 /** Collapses a value to one line so it is safe inside an email header. */
 export function singleLine(value: string, maxLength: number): string {
-  return value.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLength);
+  return value
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
 }
 
 export interface EmailConfig {
@@ -92,8 +92,6 @@ export function buildContactEmail(input: ContactInput, config: EmailConfig): Ema
     reply_to: input.email,
     subject: `Portfólio — ${singleLine(name, L.subjectMax)}`,
     // Plain text only: nothing the visitor types is ever interpreted as HTML.
-    text: ["Nova mensagem pelo portfólio", "", `Nome: ${name}`, `E-mail: ${input.email}`, "", input.message].join(
-      "\n",
-    ),
+    text: ["Nova mensagem pelo portfólio", "", `Nome: ${name}`, `E-mail: ${input.email}`, "", input.message].join("\n"),
   };
 }

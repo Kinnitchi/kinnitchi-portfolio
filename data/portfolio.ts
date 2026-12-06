@@ -375,7 +375,12 @@ export const caseStudies: readonly CaseStudy[] = [
     summary:
       "Aditivo contratual de obra com aprovação inicial, análises e validações em série, cotação, termo assinado com empreiteiros e liberação de saldo orçamentário. Cada decisão pode devolver a solicitação para revisão ou encerrá-la.",
     stack: ["8 gateways", "Links intermediários", "Orçamento", "Assinatura de termo"],
-    otherProcesses: ["Serviço jurídico", "Reembolso de despesas", "Treinamento e avaliação de eficácia", "Plano de ação"],
+    otherProcesses: [
+      "Serviço jurídico",
+      "Reembolso de despesas",
+      "Treinamento e avaliação de eficácia",
+      "Plano de ação",
+    ],
     diagram: {
       nodes: [
         { id: "start", kind: "start", label: "Início", col: 0, row: 0 },

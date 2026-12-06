@@ -9,7 +9,12 @@ interface ExternalLinkProps {
 
 export default function ExternalLink({ href, className, children }: ExternalLinkProps) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cn("inline-flex items-baseline gap-1", className)}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn("inline-flex items-baseline gap-1", className)}
+    >
       {children}
       <span aria-hidden="true" className="text-[0.85em]">
         ↗

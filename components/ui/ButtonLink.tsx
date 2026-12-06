@@ -16,7 +16,13 @@ interface ButtonLinkProps {
   children: ReactNode;
 }
 
-export default function ButtonLink({ href, variant = "primary", external = false, className, children }: ButtonLinkProps) {
+export default function ButtonLink({
+  href,
+  variant = "primary",
+  external = false,
+  className,
+  children,
+}: ButtonLinkProps) {
   return (
     <a
       href={href}

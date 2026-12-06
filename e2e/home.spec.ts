@@ -60,7 +60,10 @@ test.describe("home page", () => {
     test.skip(isMobile(testInfo), "the spine lives in the desktop gutter");
     await page.goto("/");
 
-    const timeline = await page.locator(".spine-fill").first().evaluate((el) => getComputedStyle(el).getPropertyValue("animation-timeline"));
+    const timeline = await page
+      .locator(".spine-fill")
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("animation-timeline"));
 
     expect(timeline).toBe("--segment");
   });
@@ -119,7 +122,12 @@ test.describe("home page", () => {
 
     await expect(page.getByRole("status").filter({ hasText: "Mensagem enviada" })).toBeVisible();
     expect(payloads).toEqual([
-      { name: "Ana Souza", email: "ana@empresa.com.br", message: "Preciso de um processo de compras no Fluig.", website: "" },
+      {
+        name: "Ana Souza",
+        email: "ana@empresa.com.br",
+        message: "Preciso de um processo de compras no Fluig.",
+        website: "",
+      },
     ]);
   });
 
@@ -142,8 +150,14 @@ test.describe("with reduced motion", () => {
     await page.goto("/");
 
     const scrollBehavior = await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
-    const entrance = await page.locator("h1 .rise").first().evaluate((el) => getComputedStyle(el).animationName);
-    const spineFill = await page.locator(".spine-fill").first().evaluate((el) => getComputedStyle(el).display);
+    const entrance = await page
+      .locator("h1 .rise")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName);
+    const spineFill = await page
+      .locator(".spine-fill")
+      .first()
+      .evaluate((el) => getComputedStyle(el).display);
 
     expect(scrollBehavior).toBe("auto");
     expect(entrance).toBe("fade-in");

@@ -125,10 +125,7 @@ export default function Navbar() {
                     href={`#${step.id}`}
                     onClick={() => setOpen(false)}
                     aria-current={current ? "location" : undefined}
-                    className={cn(
-                      "flex items-baseline gap-4 py-4 font-serif text-4xl text-paper",
-                      current && "italic",
-                    )}
+                    className={cn("flex items-baseline gap-4 py-4 font-serif text-4xl text-paper", current && "italic")}
                   >
                     <span aria-hidden="true" className="font-mono text-xs tracking-[0.14em] text-muted">
                       {stepNumber(step.id)}

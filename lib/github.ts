@@ -49,7 +49,10 @@ interface FetchReposOptions {
 }
 
 /** Never throws: the section simply hides itself when GitHub is unavailable. */
-export async function fetchPublicRepos(user: string, { limit, fetchImpl = fetch }: FetchReposOptions): Promise<GithubRepo[]> {
+export async function fetchPublicRepos(
+  user: string,
+  { limit, fetchImpl = fetch }: FetchReposOptions,
+): Promise<GithubRepo[]> {
   const url = `${GITHUB_API}/users/${encodeURIComponent(user)}/repos?type=owner&sort=pushed&per_page=${FETCH_PAGE_SIZE}`;
 
   try {

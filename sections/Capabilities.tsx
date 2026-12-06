@@ -9,7 +9,10 @@ export default function Capabilities() {
     <Section id="capacidades" title={copy.title} lead={copy.lead}>
       <ol role="list" className="border-b border-line">
         {capabilities.map((capability, index) => (
-          <li key={capability.title} className="grid grid-cols-1 gap-4 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10">
+          <li
+            key={capability.title}
+            className="grid grid-cols-1 gap-4 border-t border-line py-8 md:grid-cols-12 md:gap-8 md:py-10"
+          >
             <span aria-hidden="true" className="eyebrow tabular-nums md:col-span-1 md:pt-2">
               {String(index + 1).padStart(2, "0")}
             </span>

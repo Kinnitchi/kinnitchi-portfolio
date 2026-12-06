@@ -80,7 +80,11 @@ describe("ContactForm", () => {
   it("shows server-side field errors next to the fields", async () => {
     vi.stubGlobal(
       "fetch",
-      respond(422, { success: false, error: "Revise os campos destacados.", fieldErrors: { email: "Informe um e-mail válido." } }),
+      respond(422, {
+        success: false,
+        error: "Revise os campos destacados.",
+        fieldErrors: { email: "Informe um e-mail válido." },
+      }),
     );
     const user = userEvent.setup();
     render(<ContactForm />);

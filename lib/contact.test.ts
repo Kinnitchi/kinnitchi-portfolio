@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildContactEmail, HONEYPOT_FIELD, isHoneypotFilled, parseContact, singleLine } from "./contact";
 
-const valid = { name: "  Ana Souza ", email: " ana@empresa.com.br ", message: "Preciso de um processo de compras no Fluig." };
+const valid = {
+  name: "  Ana Souza ",
+  email: " ana@empresa.com.br ",
+  message: "Preciso de um processo de compras no Fluig.",
+};
 
 describe("parseContact", () => {
   it("accepts a valid submission and trims every field", () => {

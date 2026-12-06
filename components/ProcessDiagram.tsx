@@ -18,7 +18,12 @@ const LABEL_LINE_HEIGHT = 13;
 const CAPTION_GAP = 9;
 const EDGE_LABEL_GAP = 6;
 /** Caption and edge-label geometry, matching `.node-caption` / `.edge-label` (mono, 9.5px). */
-const LABEL_METRICS: LabelMetrics = { charWidth: 6.1, captionSpace: 20, edgeLabelGap: EDGE_LABEL_GAP, edgeLabelHeight: 10 };
+const LABEL_METRICS: LabelMetrics = {
+  charWidth: 6.1,
+  captionSpace: 20,
+  edgeLabelGap: EDGE_LABEL_GAP,
+  edgeLabelHeight: 10,
+};
 const FRAME_MARGIN = 12;
 
 interface ProcessDiagramProps {
@@ -137,7 +142,9 @@ function Gateway({ node: { cx, cy, width, height, label, kind } }: { node: Posit
   return (
     <>
       <polygon points={points} className="node-shape" />
-      {kind === "parallel" && <path d={`M${cx - 6} ${cy} H${cx + 6} M${cx} ${cy - 6} V${cy + 6}`} className="gateway-mark" />}
+      {kind === "parallel" && (
+        <path d={`M${cx - 6} ${cy} H${cx + 6} M${cx} ${cy - 6} V${cy + 6}`} className="gateway-mark" />
+      )}
       {label && (
         <text x={cx} y={cy - height / 2 - CAPTION_GAP} textAnchor="middle" className="node-caption">
           {label}

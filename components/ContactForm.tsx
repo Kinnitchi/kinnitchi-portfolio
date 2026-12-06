@@ -3,13 +3,7 @@
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { z } from "zod";
 import { personal } from "@/data/portfolio";
-import {
-  contactSchema,
-  HONEYPOT_FIELD,
-  parseContact,
-  type ContactField,
-  type FieldErrors,
-} from "@/lib/contact";
+import { contactSchema, HONEYPOT_FIELD, parseContact, type ContactField, type FieldErrors } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -38,10 +32,7 @@ const FALLBACK_ERROR = `Não consegui enviar agora. Tente de novo em instantes o
 const responseSchema = z.object({
   success: z.boolean(),
   error: z.string().nullable(),
-  fieldErrors: z
-    .object({ name: z.string(), email: z.string(), message: z.string() })
-    .partial()
-    .optional(),
+  fieldErrors: z.object({ name: z.string(), email: z.string(), message: z.string() }).partial().optional(),
 });
 
 async function readResponse(response: Response): Promise<z.infer<typeof responseSchema> | null> {

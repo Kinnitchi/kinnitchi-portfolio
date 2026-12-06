@@ -7,9 +7,16 @@ const body = { name: "Ana Souza", email: "ana@empresa.com.br", message: "Preciso
 
 function makeRequest(
   payload: unknown,
-  { ip = "10.0.0.1", origin = "https://kinnitchi-portfolio.vercel.app", raw }: { ip?: string; origin?: string | null; raw?: string } = {},
+  {
+    ip = "10.0.0.1",
+    origin = "https://kinnitchi-portfolio.vercel.app",
+    raw,
+  }: { ip?: string; origin?: string | null; raw?: string } = {},
 ) {
-  const headers: Record<string, string> = { "content-type": "application/json", "x-forwarded-for": `${ip}, 172.16.0.1` };
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    "x-forwarded-for": `${ip}, 172.16.0.1`,
+  };
   if (origin) headers.origin = origin;
   return new Request(URL_, { method: "POST", headers, body: raw ?? JSON.stringify(payload) });
 }
@@ -110,7 +117,9 @@ describe("contact handler", () => {
   it("returns 400 for a malformed Content-Length before reading the body", async () => {
     const { deps, handle } = setup();
     const request = makeRequest(body);
-    const malformed = new Request(request, { headers: { ...Object.fromEntries(request.headers), "content-length": "abc" } });
+    const malformed = new Request(request, {
+      headers: { ...Object.fromEntries(request.headers), "content-length": "abc" },
+    });
 
     const res = await handle(malformed);
 
