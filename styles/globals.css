@@ -1,169 +1,632 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Theme tokens — Tailwind v4 @theme
+   Tokens — "Grafite"
+   Warm graphite, paper text, one signal colour reserved for
+   active state (current step, focus, the travelling token).
    ============================================================ */
-@theme {
-  --color-background: #0a0a0a;
-  --color-foreground: #ededed;
-  --color-muted: #888888;
-  --color-accent: #0070f3;
-  --color-glow: #7928ca;
 
-  --font-family-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+/* next/font exposes its families as CSS variables on <html>. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
 
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-shimmer: shimmer 2.5s linear infinite;
-  --animate-pulse-glow: pulse-glow 3s ease-in-out infinite;
+@theme static {
+  --color-ink: #0e0f0e;
+  --color-surface: #161816;
+  --color-paper: #eceae3;
+  --color-muted: #8e8c85;
+  --color-line: rgb(236 234 227 / 0.1);
+  --color-line-strong: rgb(236 234 227 / 0.24);
+  --color-signal: #ff5a1f;
+  --color-danger: #ff6b6b;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* ============================================================
-   Keyframes
-   ============================================================ */
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-12px);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.8;
-  }
-}
-
-/* ============================================================
-   Base styles
+   Base
    ============================================================ */
 @layer base {
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    color-scheme: dark;
+    scroll-padding-top: 4.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    background-color: #0a0a0a;
-    color: #ededed;
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-feature-settings: "cv11", "ss03";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  * {
-    box-sizing: border-box;
+    text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background-color: rgba(0, 112, 243, 0.3);
-    color: #ededed;
+    background-color: var(--color-signal);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid #0070f3;
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: #0a0a0a;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #333;
-    border-radius: 3px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+  em {
+    font-style: italic;
   }
 }
 
 /* ============================================================
-   Custom utilities
+   Type
    ============================================================ */
-@layer utilities {
-  .gradient-text {
-    background: linear-gradient(135deg, #0070f3, #7928ca);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+@utility display-1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 1.1rem + 6.4vw, 7.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility display-2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(2.375rem, 1.5rem + 3.2vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility display-3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@utility lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+  color: rgb(236 234 227 / 0.74);
+  text-wrap: pretty;
+}
+
+/* ============================================================
+   Interaction primitives
+   ============================================================ */
+
+/* Press feedback: 160ms, ease-out, never below 0.97. */
+@utility press {
+  transition-property: color, background-color, border-color, opacity, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+/* State morph (copy / submit): crossfade with a 2px blur. Stack items in one grid cell. */
+@utility morph-item {
+  transition-property: opacity, filter, scale;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+
+  &[data-active="false"] {
+    opacity: 0;
+    filter: blur(2px);
+    scale: 0.85;
+  }
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--color-line-strong);
+  transition: text-decoration-color 160ms var(--ease-out), color 160ms var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+@utility field-control {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--color-line-strong);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.5rem 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--color-paper);
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: rgb(236 234 227 / 0.4);
+    }
   }
 
-  .glass {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-paper);
+    box-shadow: 0 1px 0 0 var(--color-paper);
   }
 
-  .glass-hover {
-    transition:
-      background 0.2s,
-      border-color 0.2s;
+  &[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+}
+
+/* ============================================================
+   Header & mobile sheet
+   ============================================================ */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-bottom: 1px solid var(--color-line);
+  background-color: rgb(14 15 14 / 0.82);
+  /* On a pseudo-element so the fixed sheet is not trapped by backdrop-filter. */
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.site-header[data-elevated="true"]::before {
+  opacity: 1;
+}
+
+.nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--color-signal);
+  opacity: 0;
+  scale: 0.4;
+  transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out);
+}
+
+.nav-dot[data-active="true"] {
+  opacity: 1;
+  scale: 1;
+}
+
+.menu-glyph {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 8px;
+}
+
+.menu-glyph > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 1px;
+  background-color: currentColor;
+  transition: translate 200ms var(--ease-out), rotate 200ms var(--ease-out);
+}
+
+.menu-glyph > span:first-child {
+  top: 0;
+}
+
+.menu-glyph > span:last-child {
+  bottom: 0;
+}
+
+[data-state="open"] > .menu-glyph > span:first-child {
+  translate: 0 3.25px;
+  rotate: 45deg;
+}
+
+[data-state="open"] > .menu-glyph > span:last-child {
+  translate: 0 -3.25px;
+  rotate: -45deg;
+}
+
+/* Exit is faster than entry; visibility flips after the fade so links leave the tab order. */
+.sheet {
+  position: fixed;
+  inset: 3.5rem 0 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--color-ink);
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -0.5rem;
+  transition:
+    opacity 160ms var(--ease-out),
+    translate 160ms var(--ease-out),
+    visibility 0s linear 160ms;
+}
+
+.sheet[data-state="open"] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 240ms var(--ease-drawer),
+    translate 240ms var(--ease-drawer),
+    visibility 0s;
+}
+
+/* ============================================================
+   Hero entrance — the page's single entrance, played once.
+   ============================================================ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(4px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.rise {
+  animation: rise 720ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* ============================================================
+   Sections & the BPMN spine
+   ------------------------------------------------------------
+   Each section draws its own segment of the spine in the left
+   gutter; segments meet edge to edge, so the line reads as one.
+   The fill and the signal token follow the middle of the
+   viewport with CSS scroll-driven animations — no JavaScript.
+   ============================================================ */
+.section {
+  --section-pt: 6rem;
+  --section-pb: 6rem;
+  --node-y: calc(var(--section-pt) + 0.5rem);
+}
+
+.section[data-variant="hero"] {
+  --section-pt: 8rem;
+  --section-pb: 4rem;
+}
+
+.section[data-variant="band"] {
+  --section-pt: 3rem;
+  --section-pb: 3rem;
+}
+
+@media (min-width: 768px) {
+  .section {
+    --section-pt: 8rem;
+    --section-pb: 8rem;
   }
 
-  .glass-hover:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.15);
+  .section[data-variant="hero"] {
+    --section-pt: 10.5rem;
+    --section-pb: 5rem;
   }
 
-  .gradient-border {
-    position: relative;
+  .section[data-variant="band"] {
+    --section-pt: 3.5rem;
+    --section-pb: 3.5rem;
+  }
+}
+
+.section-body {
+  padding-top: var(--section-pt);
+  padding-bottom: var(--section-pb);
+}
+
+.spine-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  translate: -50% 0;
+  background-color: var(--color-line);
+}
+
+.spine-track[data-cap="start"] {
+  top: var(--node-y);
+}
+
+.spine-track[data-cap="end"] {
+  bottom: auto;
+  height: var(--node-y);
+}
+
+.spine-fill,
+.spine-token {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.spine-fill {
+  background-color: rgb(236 234 227 / 0.5);
+  transform-origin: top;
+}
+
+.spine-token::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--color-signal);
+  box-shadow: 0 0 0 4px var(--color-ink);
+  translate: -50% -50%;
+}
+
+.spine-node {
+  position: absolute;
+  top: var(--node-y);
+  left: 50%;
+  translate: -50% -50%;
+  border: 1.5px solid rgb(236 234 227 / 0.5);
+  background-color: var(--color-ink);
+}
+
+.spine-node[data-kind="start"],
+.spine-node[data-kind="end"] {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+}
+
+.spine-node[data-kind="task"] {
+  width: 16px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.spine-node[data-kind="end"] {
+  border-width: 3px;
+}
+
+.spine-node-fill {
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background-color: var(--color-paper);
+  opacity: 0;
+  scale: 0.4;
+}
+
+.spine-node[data-kind="end"] .spine-node-fill {
+  inset: 1px;
+  background-color: var(--color-signal);
+}
+
+@keyframes spine-fill {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes spine-token {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  2%,
+  98% {
+    opacity: 1;
+  }
+  100% {
+    translate: 0 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes node-fill {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spine-track {
+      view-timeline: --segment block;
+    }
+
+    .spine-fill,
+    .spine-token {
+      display: block;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --segment;
+      /* From the segment's top reaching mid-viewport to its bottom reaching it. */
+      animation-range: cover 50vh cover calc(100% - 50vh);
+    }
+
+    .spine-fill {
+      animation-name: spine-fill;
+    }
+
+    .spine-token {
+      animation-name: spine-token;
+    }
+
+    .spine-node {
+      view-timeline: --node block;
+    }
+
+    .spine-node-fill {
+      animation: node-fill linear both;
+      animation-timeline: --node;
+      animation-range: cover 44% cover 50%;
+    }
+  }
+}
+
+/* Without scroll-driven animations the spine stays a quiet, complete diagram. */
+@supports not (animation-timeline: view()) {
+  .spine-node-fill {
+    opacity: 1;
+    scale: 1;
+    background-color: rgb(236 234 227 / 0.35);
+  }
+}
+
+/* ============================================================
+   Process diagrams (SVG)
+   ============================================================ */
+
+/* Dotted grid, like the canvas of a BPMN modeler. */
+.canvas {
+  background-color: rgb(22 24 22 / 0.6);
+  background-image: radial-gradient(rgb(236 234 227 / 0.09) 1px, transparent 1.25px);
+  background-size: 16px 16px;
+  background-position: -8px -8px;
+}
+
+.diagram {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+.diagram .edge {
+  fill: none;
+  stroke: rgb(236 234 227 / 0.34);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.diagram .arrow {
+  fill: rgb(236 234 227 / 0.55);
+}
+
+.diagram .node-shape {
+  fill: var(--color-surface);
+  stroke: rgb(236 234 227 / 0.62);
+  stroke-width: 1.25;
+}
+
+.diagram [data-kind="start"] .node-shape,
+.diagram [data-kind="end"] .node-shape {
+  fill: var(--color-ink);
+}
+
+.diagram [data-kind="start"] .node-shape {
+  stroke-width: 1.5;
+}
+
+.diagram [data-kind="end"] .node-shape {
+  stroke-width: 3.5;
+}
+
+.diagram .gateway-mark {
+  stroke: rgb(236 234 227 / 0.62);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.diagram .node-fill {
+  fill: var(--color-signal);
+  opacity: 0;
+  scale: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 240ms var(--ease-out), scale 240ms var(--ease-out);
+}
+
+.diagram[data-state="arrived"] .node-fill {
+  opacity: 1;
+  scale: 1;
+}
+
+.diagram .task-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--color-paper);
+}
+
+.diagram .node-caption,
+.diagram .edge-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  fill: var(--color-muted);
+}
+
+.diagram .token {
+  fill: var(--color-signal);
+}
+
+/* ============================================================
+   Reduced motion: keep fades, drop movement and blur.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation-name: fade-in;
+    animation-duration: 400ms;
   }
 
-  .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg, #0070f3, #7928ca);
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+  .sheet,
+  .sheet[data-state="open"] {
+    translate: 0 0;
   }
 
-  .glow-accent {
-    box-shadow: 0 0 40px rgba(0, 112, 243, 0.2);
+  .menu-glyph > span,
+  .nav-dot,
+  .diagram .node-fill {
+    transition-property: opacity;
   }
 
-  .bg-grid {
-    background-image: linear-gradient(
-        to right,
-        rgba(255, 255, 255, 0.03) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.03) 1px,
-        transparent 1px
-      );
-    background-size: 4rem 4rem;
+  .morph-item[data-active="false"] {
+    filter: none;
+    scale: 1;
+  }
+
+  .press:active:not(:disabled) {
+    scale: 1;
   }
 }

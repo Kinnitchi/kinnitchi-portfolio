@@ -1,12 +1,13 @@
-import { Hero, About, Skills, Projects, Experience, Contact } from "@/sections";
+import { About, Capabilities, Cases, Contact, Experience, Hero, Proof } from "@/sections";
 
 export default function HomePage() {
   return (
-    <main>
+    <main id="conteudo">
       <Hero />
+      <Proof />
       <About />
-      <Skills />
-      <Projects />
+      <Capabilities />
+      <Cases />
       <Experience />
       <Contact />
     </main>

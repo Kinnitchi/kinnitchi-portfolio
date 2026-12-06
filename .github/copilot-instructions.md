@@ -1,152 +1,70 @@
-# Copilot Instructions - Igor Oliveira Portfolio
+# Copilot Instructions — Igor Oliveira Portfolio
 
-## Project Overview
+## Project overview
 
-Professional portfolio built with **Next.js 14 App Router**, **TypeScript**, and **CSS Modules** targeting enterprise SaaS aesthetic. Single-page application with server-first rendering and premium UI design.
+Single-page portfolio for a TOTVS Fluig specialist, built with **Next.js 14 App Router**, **React 18**,
+**TypeScript**, **Tailwind CSS v4** and **Zod v4**. UI copy is Brazilian Portuguese (`lang="pt-BR"`).
 
-## Architecture Principles
+The concept is **"Fluxo"**: the page reads as a BPMN process. The hero is the start event, each section is a
+numbered activity (`steps` in `data/portfolio.ts`), and the contact section is the end event. A scroll-driven
+"spine" runs in the left gutter on `lg+` screens.
 
-### File Structure Pattern
+## Structure
 
-- `app/` - Next.js App Router (layout.tsx, page.tsx only)
-- `components/` - Reusable UI primitives (Button, Badge, Card, Container, Section, SectionTitle)
-- `sections/` - Page sections as standalone components (Hero, About, Skills, Experience, Projects, Contact)
-- `data/portfolio.ts` - Centralized content source (skills, experiences, projects)
-- `styles/globals.css` - Design system tokens and CSS custom properties
+- `app/` — `layout.tsx` (fonts, metadata, JSON-LD), `page.tsx`, `api/contact/route.ts`, `opengraph-image.tsx`, `icon.svg`
+- `sections/` — one Server Component per section: Hero, Proof, About, Capabilities, Cases (+ GithubRepos), Experience, Contact
+- `components/` — client islands (`Navbar`, `ContactForm`, `CopyEmailButton`, `HeroDiagram`, `ScrollRegion`),
+  diagram rendering (`ProcessDiagram`, `FlowSpine`), `Footer`
+- `components/ui/` — primitives: `SectionFrame` (section + gutter + spine), `Section` (step label + h2 + lead),
+  `ButtonLink`, `ExternalLink`, `TagList`, `Emphasis`
+- `lib/` — pure, tested logic: `diagram.ts`, `contact.ts`, `contact-handler.ts`, `email.ts`, `rate-limit.ts`, `github.ts`, `utils.ts`
+- `hooks/useActiveSection.ts` — active step via IntersectionObserver
+- `data/portfolio.ts` — **all** content. Never hardcode copy in components.
+- `styles/globals.css` — design tokens (`@theme`), custom utilities (`@utility`), spine and diagram styles
 
-### Server vs Client Components
+## Conventions
 
-**Default to Server Components.** Only use `'use client'` directive when:
+- Server Components by default; add `"use client"` only for state, effects, or event handlers.
+- Props use named `interface`s; no `React.FC`. Use the `@/` path alias.
+- Style with Tailwind utilities and the tokens in `globals.css`: colours `ink`, `surface`, `paper`, `muted`,
+  `line`, `line-strong`, `signal`, `danger`; fonts `font-serif` / `font-sans` / `font-mono`; easings
+  `--ease-out`, `--ease-in-out`, `--ease-drawer`. Typography utilities: `display-1/2/3`, `eyebrow`, `lead`.
+- `signal` (#ff5a1f) marks **active state only** (current step, live dot, end event). Don't use it for decoration.
+- Layout grids need an explicit base column (`grid-cols-1`) so wide children (diagrams) cannot widen the page.
+- Validate every external input with Zod: request bodies, API responses, GitHub data.
+- New diagrams are data: add a `DiagramSpec` (nodes on a col/row grid plus edges) to `data/portfolio.ts`.
 
-- Component uses event handlers (onClick, onChange)
-- Component uses React hooks (useState, useEffect)
-- Example: `Button.tsx` uses `'use client'` for onClick support
+## Motion rules
 
-### CSS Modules Convention
+Motion is a fixed budget. Do not add libraries (no framer-motion or Lenis) or new effects without a reason.
 
-Every component has its paired `.module.css` file with identical base name:
+- Allowed: the hero entrance (`.rise`, played once), the hero token (WAAPI), the scroll-driven spine (pure CSS),
+  press feedback (`.press`, `scale(.97)`), and icon/label morphs (`.morph-item`).
+- Rejected on purpose: per-section fade-ups, parallax, count-ups, custom cursors, magnetic buttons, marquees, preloaders.
+- Animate only `transform`, `opacity` and `filter`. UI transitions stay under 300ms with `--ease-out`.
+- Every effect needs a `prefers-reduced-motion: reduce` fallback (fade only, or static) and, for scroll-driven
+  CSS, an `@supports (animation-timeline: view())` guard.
 
-```
-Button.tsx → Button.module.css
-Hero.tsx → Hero.module.css
-```
+## Accessibility
 
-Import pattern:
+One `h1` (in the hero). Sections are `aria-labelledby` their h2. Diagrams are `role="img"` with a text description
+from `describeDiagram`. Status changes use `role="status"`/`role="alert"`. Keep the menu's focus management,
+Escape handling and skip link working. External links go through `ExternalLink` (adds `rel` and an sr-only hint).
 
-```tsx
-import styles from "./ComponentName.module.css";
-```
+## Contact API
 
-## Design System (styles/globals.css)
+`lib/contact-handler.ts` is dependency-injected (limiter, env, sender, logger) and covered by unit tests. Secrets
+come only from env (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`). Never log the visitor's message.
+Responses use the envelope `{ success, error, fieldErrors? }`.
 
-### Custom Properties Usage
-
-All values must reference CSS variables from `styles/globals.css`:
-
-- Colors: `var(--color-*)` (background, text-primary, accent, border, etc.)
-- Spacing: `var(--spacing-*)` (xs to 5xl, 8px base scale)
-- Shadows: `var(--shadow-*)` (xs, sm, md, lg, xl, 2xl, glow)
-- Radius: `var(--radius-*)` (sm to full)
-- Typography: `var(--font-weight-*)` (normal to extrabold)
-- Transitions: `var(--transition-*)` (fast, normal, slow, bounce)
-
-### Responsive Typography
-
-Use `clamp()` for fluid typography:
-
-```css
-font-size: clamp(1rem, 2vw, 1.25rem);
-```
-
-### Premium UI Patterns
-
-- **Gradients**: `var(--gradient-accent)` for text and backgrounds
-- **Gradient text**: `-webkit-background-clip: text; -webkit-text-fill-color: transparent;`
-- **Shadows on hover**: Combine with `transform: translateY(-Npx)` for depth
-- **Border animations**: Use `::before` pseudo-elements with gradient backgrounds
-
-## Data Management
-
-Content lives in `data/portfolio.ts` with TypeScript interfaces:
-
-```tsx
-export interface Skill { name: string; category: string }
-export interface Experience { company: string; role: string; ... }
-export interface Project { title: string; technologies: string[]; ... }
-```
-
-Components import and map over these arrays. Never hardcode content in components.
-
-## Component Patterns
-
-### Container Wrapper
-
-All sections use `<Container>` for max-width and horizontal padding:
-
-```tsx
-<Section id="about">
-  <Container>
-    <SectionTitle>About</SectionTitle>
-    {/* content */}
-  </Container>
-</Section>
-```
-
-### Button Variants
-
-Button supports 3 variants via props:
-
-- `variant="primary"` - Gradient background (default)
-- `variant="secondary"` - Surface background
-- `variant="outline"` - Transparent with border
-
-### Badge Component
-
-New utility component with variants: `default`, `success`, `accent`, `outline`
-
-## Development Workflow
+## Workflow
 
 ```bash
-npm run dev      # Start dev server on localhost:3000
-npm run build    # Production build
-npm run lint     # ESLint check
+npm run dev
+npm run lint && npm run typecheck
+npm run test:coverage     # Vitest, 80% minimum
+npm run build && npm run test:e2e   # Playwright, desktop + Pixel 7
 ```
 
-## SEO Implementation
-
-Metadata in `app/layout.tsx` using Next.js Metadata API:
-
-- Title template with fallback
-- Open Graph tags
-- Twitter cards
-- Robots configuration
-
-## Performance Guidelines
-
-- No client-side data fetching (static portfolio data)
-- CSS Modules for zero-runtime styling
-- Server Components maximize cacheable content
-- `next/font` for optimized Google Fonts loading
-
-## Adding New Sections
-
-1. Create `sections/NewSection.tsx` (Server Component by default)
-2. Create `sections/NewSection.module.css`
-3. Import in `app/page.tsx`
-4. Wrap content with `<Section>` and `<Container>`
-5. Add data to `data/portfolio.ts` if needed
-
-## TypeScript Conventions
-
-- All components use TypeScript with typed props interfaces
-- Props interfaces defined inline above component
-- Export named interfaces when reused across files
-- Use strict typing for data structures in `data/portfolio.ts`
-
-## Deployment
-
-Optimized for Vercel deployment:
-
-- Framework preset: Next.js
-- Build command: `npm run build`
-- Output directory: `.next`
+Write tests first for logic in `lib/`, hooks and client islands. Content changes need no tests, except the
+invariants in `data/portfolio.test.ts`.
