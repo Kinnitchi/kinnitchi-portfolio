@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto grid max-w-[90rem] px-5 py-12 sm:px-8 lg:grid-cols-[5rem_minmax(0,1fr)] lg:px-12">
         <div aria-hidden="true" className="hidden lg:block" />
-        <div className="grid gap-10 md:grid-cols-12 md:items-end md:gap-8">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:items-end md:gap-8">
           <div className="md:col-span-5">
             <p className="font-serif text-2xl">{personal.name}</p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{colophon}</p>

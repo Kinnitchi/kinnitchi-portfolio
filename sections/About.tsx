@@ -4,7 +4,7 @@ import { about } from "@/data/portfolio";
 export default function About() {
   return (
     <Section id="sobre" title={about.quote} titleClassName="lg:col-span-11">
-      <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-8">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-start border-t border-line pt-6 lg:col-span-4 lg:grid-cols-1">
           {about.facts.map((fact) => (
             <div key={fact.term}>

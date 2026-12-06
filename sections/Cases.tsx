@@ -31,7 +31,7 @@ function CaseStudyItem({ study, index }: CaseStudyItemProps) {
 
   return (
     <li className="border-t border-line py-12 first:pt-0 first:border-t-0 md:py-16 md:first:pt-0">
-      <article aria-labelledby={titleId} className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <article aria-labelledby={titleId} className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-6 lg:col-span-5">
           <p className="eyebrow">
             <span className="tabular-nums text-paper">Caso {String(index + 1).padStart(2, "0")}</span> · {meta}
@@ -47,7 +47,7 @@ function CaseStudyItem({ study, index }: CaseStudyItemProps) {
           </p>
         </div>
 
-        <figure className="flex flex-col gap-3 lg:col-span-7">
+        <figure className="group/figure flex flex-col gap-3 lg:col-span-7">
           <ScrollRegion label={`Diagrama do fluxo ${study.flow}`} className="canvas rounded-2xl border border-line">
             <div className="p-5 sm:p-6">
               <ProcessDiagram id={`diagrama-${study.slug}`} spec={study.diagram} className="w-full min-w-[36rem]" />
@@ -56,6 +56,10 @@ function CaseStudyItem({ study, index }: CaseStudyItemProps) {
           <figcaption className="flex flex-wrap justify-between gap-x-6 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">
             <span>{study.flow}</span>
             <span className="tabular-nums">{study.processCount} processos no projeto</span>
+            {/* Visual cue only: the region itself is labelled for assistive tech. */}
+            <span aria-hidden="true" className="hidden text-paper/70 group-has-[[data-scrollable=true]]/figure:inline">
+              Deslize para ver o fluxo →
+            </span>
           </figcaption>
         </figure>
       </article>

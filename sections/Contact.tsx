@@ -14,7 +14,7 @@ export default function Contact() {
 
   return (
     <Section id="contato" title={copy.title} lead={copy.lead}>
-      <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
+      <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-10 lg:col-span-5">
           <div className="flex flex-col gap-3">
             <p className="eyebrow">E-mail</p>

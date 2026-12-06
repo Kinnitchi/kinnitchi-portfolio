@@ -35,6 +35,7 @@ export default function ScrollRegion({ label, className, children }: ScrollRegio
       tabIndex={scrollable ? 0 : undefined}
       role={scrollable ? "region" : undefined}
       aria-label={scrollable ? label : undefined}
+      data-scrollable={scrollable}
       className={cn("overflow-x-auto overscroll-x-contain", className)}
     >
       {children}

@@ -22,6 +22,7 @@ export default defineConfig({
         "components/ContactForm.tsx",
         "components/CopyEmailButton.tsx",
         "components/Navbar.tsx",
+        "components/ScrollRegion.tsx",
       ],
       exclude: ["**/*.test.{ts,tsx}"],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },

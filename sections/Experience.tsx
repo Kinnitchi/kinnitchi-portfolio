@@ -7,7 +7,7 @@ export default function Experience() {
     <Section id="trajetoria" title={sectionCopy.trajetoria.title}>
       <ol role="list" className="border-b border-line">
         {experiences.map((job) => (
-          <li key={job.company} className="grid gap-6 border-t border-line py-10 md:grid-cols-12 md:gap-8 md:py-12">
+          <li key={job.company} className="grid grid-cols-1 gap-6 border-t border-line py-10 md:grid-cols-12 md:gap-8 md:py-12">
             <div className="flex flex-col gap-2 md:col-span-3">
               <p className="font-mono text-xs tabular-nums text-muted">{job.period}</p>
               {job.current && (

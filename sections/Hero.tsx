@@ -31,7 +31,7 @@ export default function Hero() {
         ))}
       </h1>
 
-      <div className="mt-12 grid gap-14 md:mt-16 lg:grid-cols-12 lg:gap-8">
+      <div className="mt-12 grid grid-cols-1 gap-14 md:mt-16 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-8 lg:col-span-5">
           <p className="lead rise max-w-md" style={delay(DELAY.summary)}>
             {hero.summary}

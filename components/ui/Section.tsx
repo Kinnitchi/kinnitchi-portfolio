@@ -40,7 +40,7 @@ export default function Section({ id, title, lead, titleClassName, children }: S
 
   return (
     <SectionFrame id={id} kind={findStep(id).kind} labelledBy={titleId}>
-      <header className="grid gap-y-6 lg:grid-cols-12 lg:gap-x-8">
+      <header className="grid grid-cols-1 gap-y-6 lg:grid-cols-12 lg:gap-x-8">
         <StepLabel id={id} className="lg:col-span-12" />
         <h2 id={titleId} className={cn("display-2 lg:col-span-8", titleClassName)}>
           <Emphasis line={title} />
