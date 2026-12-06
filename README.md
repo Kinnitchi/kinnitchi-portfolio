@@ -1,242 +1,139 @@
-# Igor Oliveira | Portfólio Profissional
+# Igor Oliveira — Especialista TOTVS Fluig
 
-Portfólio profissional desenvolvido em **Next.js 14** com **App Router**, **TypeScript** e **CSS Modules**, seguindo as melhores práticas de desenvolvimento front-end e otimização para SEO.
+Portfólio em [kinnitchi-portfolio.vercel.app](https://kinnitchi-portfolio.vercel.app/).
 
-## 🚀 Tecnologias
+O conceito é **Fluxo**: a página inteira é lida como um processo BPMN. O hero é o evento de início, cada
+seção é uma atividade numerada (`01 — Início` … `06 — Contato`) e o contato é o evento de fim. Uma
+"espinha" no gutter esquerdo é preenchida conforme a rolagem e um token percorre o diagrama do hero.
+Os casos mostram diagramas reais (simplificados), desenhados a partir de dados.
 
-- **Next.js 14** - Framework React com App Router
-- **TypeScript** - Type safety e melhor experiência de desenvolvimento
-- **CSS Modules** - Estilização modular e scoped
-- **Framer Motion** - Animações e microinterações (opcional)
-- **React 18** - Server e Client Components
+## Stack
 
-## 📁 Arquitetura do Projeto
+- **Next.js 14** (App Router, Server Components por padrão) · **React 18** · **TypeScript**
+- **Tailwind CSS v4**, com tokens em `@theme` (`styles/globals.css`)
+- **Zod v4** para validar o formulário, a resposta da API e os dados do GitHub
+- **Resend** (via `fetch`, sem SDK) para o envio de e-mail do formulário
+- **Vitest** + Testing Library (unitários) · **Playwright** (E2E)
+
+Não há biblioteca de animação: o movimento usa CSS (incluindo scroll-driven animations) e a Web Animations API.
+
+## Direção visual — "Grafite"
+
+| Token     | Valor                   | Uso                     |
+| --------- | ----------------------- | ----------------------- |
+| `ink`     | `#0e0f0e`               | fundo                   |
+| `surface` | `#161816`               | painéis e diagramas     |
+| `paper`   | `#eceae3`               | texto principal         |
+| `muted`   | `#8e8c85`               | texto secundário        |
+| `line`    | `rgb(236 234 227 / .1)` | divisores               |
+| `signal`  | `#ff5a1f`               | **somente** estado ativo |
+
+Tipografia: **Instrument Serif** (display), **Inter** (texto) e **JetBrains Mono** (rótulos, só peso 400).
+
+### Orçamento de movimento
+
+O movimento é deliberadamente escasso; cada item tem uma função:
+
+1. Entrada do hero, uma única vez (opacidade + 0,5rem + blur de 4px, 720ms, `--ease-out`).
+2. Token do diagrama do hero via WAAPI (1,6s; repete ao passar o cursor, só em ponteiros finos).
+3. Espinha de processo com CSS scroll-driven animations (`view-timeline`), sem JavaScript.
+4. `scale(.97)` ao pressionar botões (160ms).
+5. Troca de ícone/rótulo com crossfade + blur de 2px (copiar e-mail, enviar formulário).
+
+Com `prefers-reduced-motion: reduce` sobram apenas fades: a espinha fica estática e a rolagem deixa de ser suave.
+Navegadores sem `animation-timeline` mostram a espinha estática.
+
+## Estrutura
 
 ```
-portifolio/
-├── app/                    # Next.js App Router
-│   ├── layout.tsx         # Layout raiz com metadata e configurações globais
-│   └── page.tsx           # Página inicial (home)
-├── components/            # Componentes reutilizáveis
-│   ├── Button.tsx
-│   ├── Container.tsx
-│   ├── Section.tsx
-│   └── SectionTitle.tsx
-├── sections/              # Seções da página
-│   ├── Hero.tsx
-│   ├── About.tsx
-│   ├── Skills.tsx
-│   ├── Experience.tsx
-│   ├── Projects.tsx
-│   └── Contact.tsx
-├── data/                  # Dados estruturados
-│   └── portfolio.ts       # Skills, experiências e projetos
-├── styles/                # Estilos globais e CSS Modules
-│   └── globals.css
-├── public/                # Assets estáticos
-├── package.json
-├── tsconfig.json
-└── next.config.js
+app/
+  layout.tsx            fontes, metadata, JSON-LD (Person), skip link
+  page.tsx              composição das seções
+  api/contact/route.ts  POST do formulário (runtime Node)
+  opengraph-image.tsx   imagem OG gerada (runtime edge)
+  icon.svg
+components/
+  Navbar.tsx            indicador "Etapa 0X/06", nav desktop, menu mobile
+  FlowSpine.tsx         espinha do gutter (trilho, preenchimento, token, nó)
+  ProcessDiagram.tsx    diagrama BPMN em SVG a partir de um spec
+  HeroDiagram.tsx       diagrama do hero + token animado (client)
+  ScrollRegion.tsx      rolagem horizontal acessível dos diagramas no mobile (client)
+  ContactForm.tsx       formulário com validação e estados (client)
+  CopyEmailButton.tsx   copiar e-mail com feedback (client)
+  Footer.tsx            colofão
+  ui/                   SectionFrame, Section, ButtonLink, ExternalLink, TagList, Emphasis
+sections/               Hero, Proof, About, Capabilities, Cases, GithubRepos, Experience, Contact
+hooks/useActiveSection  seção ativa via IntersectionObserver
+lib/
+  diagram.ts            layout dos diagramas (grade → coordenadas, rotas, viewBox recortado)
+  contact.ts            schema Zod, honeypot, montagem do e-mail
+  contact-handler.ts    pipeline da API (origem, tamanho, rate limit, validação, envio)
+  email.ts              envio pelo Resend com timeout
+  rate-limit.ts         limitador em memória
+  github.ts             repositórios públicos validados (revalidados a cada 1h)
+data/portfolio.ts       todo o conteúdo do site
+e2e/                    testes Playwright
 ```
 
-## 🎯 Decisões Técnicas
+Todo o texto vive em `data/portfolio.ts`; os componentes não têm conteúdo fixo.
 
-### 1. **Next.js App Router**
-Utilizei o App Router (Next.js 14) ao invés do Pages Router por:
-- **Server Components por padrão**: Melhor performance e SEO
-- **Layouts aninhados**: Reutilização eficiente de estrutura
-- **Metadata API nativa**: SEO simplificado e type-safe
-- **Streaming e Suspense**: Carregamento progressivo
+## Desenvolvimento
 
-### 2. **TypeScript**
-TypeScript oferece:
-- **Type Safety**: Redução de bugs em produção
-- **IntelliSense**: Melhor experiência de desenvolvimento
-- **Documentação implícita**: Interfaces servem como documentação
-- **Refatoração segura**: Mudanças estruturais com confiança
-
-### 3. **CSS Modules**
-Escolhi CSS Modules ao invés de styled-components por:
-- **Performance**: Sem runtime JavaScript
-- **Scoped styles**: Sem conflitos de CSS
-- **Zero configuração**: Funciona out-of-the-box no Next.js
-- **Melhor tree-shaking**: CSS não utilizado é removido
-
-### 4. **Estrutura de Dados Centralizada**
-Dados em `data/portfolio.ts` permitem:
-- **Fácil manutenção**: Atualizar conteúdo sem tocar em componentes
-- **Type safety**: Interfaces garantem consistência
-- **Reutilização**: Mesma fonte de dados para diferentes visualizações
-- **Escalabilidade**: Fácil migração para CMS headless no futuro
-
-### 5. **Componentes Reutilizáveis**
-Componentes como `Button`, `Container`, `Section` seguem:
-- **Princípio DRY**: Não repetir código
-- **Composição**: Componentes pequenos e focados
-- **Props interface**: API clara e documentada
-- **Acessibilidade**: ARIA labels e semântica HTML
-
-## 🎨 Padrões de Design Implementados
-
-### Design System Minimalista
-- **Paleta de cores**: Neutra com azul como accent color
-- **Tipografia**: Inter (Google Fonts) com fallbacks system
-- **Espaçamento**: Sistema consistente com variáveis CSS
-- **Responsividade**: Mobile-first com breakpoints definidos
-- **Dark mode**: Suporte via `prefers-color-scheme`
-
-### Microinterações
-- **Hover states**: Feedback visual em todos os elementos interativos
-- **Transições suaves**: Easing functions consistentes
-- **Transform animations**: Elevação de cards e botões
-- **Focus states**: Acessibilidade para navegação via teclado
-
-## 🔍 SEO e Performance
-
-### Otimizações de SEO
-- ✅ **Metadata completa**: Title, description, keywords
-- ✅ **Open Graph**: Tags para compartilhamento em redes sociais
-- ✅ **Twitter Cards**: Visualização otimizada no Twitter
-- ✅ **Robots.txt**: Indexação controlada
-- ✅ **Semântica HTML**: Uso correto de tags HTML5
-- ✅ **Alt text**: Descrições para imagens (quando aplicável)
-
-### Otimizações de Performance
-- ✅ **Server Components**: Renderização no servidor por padrão
-- ✅ **CSS Modules**: Sem runtime de CSS-in-JS
-- ✅ **Code splitting**: Automático via Next.js
-- ✅ **Font optimization**: Google Fonts otimizado via next/font
-- ✅ **Image optimization**: next/image quando usar imagens
-
-## 📦 Instalação e Execução
-
-### Pré-requisitos
-- Node.js 18+
-- npm, yarn ou pnpm
-
-### Instalação
+Pré-requisito: Node.js 18.17 ou superior.
 
 ```bash
-# Instalar dependências
 npm install
-
-# Executar em desenvolvimento
-npm run dev
-
-# Build para produção
-npm run build
-
-# Executar build de produção
-npm start
-
-# Linting
-npm run lint
+npm run dev            # http://localhost:3000
+npm run build && npm start
 ```
 
-O projeto estará disponível em [http://localhost:3000](http://localhost:3000)
+| Script                  | O que faz                                                            |
+| ----------------------- | -------------------------------------------------------------------- |
+| `npm run lint`          | ESLint (`next lint`)                                                 |
+| `npm run typecheck`     | `tsc --noEmit`                                                       |
+| `npm test`              | Vitest                                                               |
+| `npm run test:coverage` | Vitest com cobertura (mínimo de 80%)                                 |
+| `npm run test:e2e`      | Playwright contra o build de produção (rode `npm run build` antes)   |
 
-## 🚀 Deploy na Vercel
+Na primeira execução do E2E, instale o navegador: `npx playwright install chromium`.
+Para testar um deploy já publicado: `E2E_BASE_URL=https://… npm run test:e2e`.
 
-### Deploy Automático (Recomendado)
+## Formulário de contato
 
-1. Faça push do código para GitHub
-2. Acesse [vercel.com](https://vercel.com)
-3. Importe o repositório
-4. Configure as variáveis de ambiente (se necessário)
-5. Deploy automático!
+`POST /api/contact` valida a mensagem e a envia pelo [Resend](https://resend.com). As verificações, na ordem:
 
-### Deploy via CLI
+1. Origem diferente do site, ou `Sec-Fetch-Site` cross-site → 403
+2. `Content-Length` inválido → 400; acima de 16 KiB → 413
+3. Rate limit de 5 envios a cada 10 minutos por IP → 429 (com `Retry-After`)
+4. Corpo real acima de 16 KiB → 413; JSON inválido → 400
+5. Honeypot preenchido → 200, sem enviar nada
+6. Validação Zod → 422 com erros por campo
 
-```bash
-# Instalar Vercel CLI
-npm i -g vercel
+O conteúdo da mensagem nunca é logado.
 
-# Deploy
-vercel
+Variáveis de ambiente (veja `.env.example`):
 
-# Deploy para produção
-vercel --prod
-```
+| Variável             | Obrigatória | Descrição                                                           |
+| -------------------- | ----------- | ------------------------------------------------------------------- |
+| `RESEND_API_KEY`     | sim         | Sem ela a rota responde 503 e o formulário mostra o e-mail direto    |
+| `CONTACT_TO_EMAIL`   | não         | Destino; o padrão é o e-mail de `data/portfolio.ts`                  |
+| `CONTACT_FROM_EMAIL` | não         | Remetente; o padrão é `onboarding@resend.dev`                        |
 
-### Configurações importantes na Vercel
-- **Framework Preset**: Next.js
-- **Build Command**: `npm run build`
-- **Output Directory**: `.next`
-- **Node Version**: 18.x ou superior
+> O remetente `onboarding@resend.dev` só entrega para o e-mail dono da conta Resend. Para outro destino,
+> verifique um domínio no Resend e defina `CONTACT_FROM_EMAIL`.
 
-## 🎯 Boas Práticas Implementadas
+O rate limit fica em memória, por instância serverless: barra rajadas, mas não é um limite global. O IP vem de
+`x-real-ip`/`x-forwarded-for`, que a Vercel define. Hospedado em outro lugar, garanta que o proxy sobrescreva esses cabeçalhos.
 
-### Código
-- ✅ **Componentes funcionais**: Apenas function components
-- ✅ **Props typing**: Todas as props tipadas com interfaces
-- ✅ **Naming conventions**: PascalCase para componentes, camelCase para funções
-- ✅ **File organization**: Um componente por arquivo
-- ✅ **Import organization**: Agrupamento lógico de imports
+## Deploy (Vercel)
 
-### Performance
-- ✅ **Server Components**: Componentes sem interatividade são Server Components
-- ✅ **Client Components**: Apenas quando necessário (eventos, hooks)
-- ✅ **Lazy loading**: Preparado para implementar quando necessário
-- ✅ **Otimização de assets**: Estrutura pronta para otimização de imagens
+1. Importe o repositório (preset Next.js).
+2. Defina `RESEND_API_KEY` (e, se quiser, `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL`) em Production e Preview.
+3. Faça o deploy.
 
-### Acessibilidade
-- ✅ **Semântica HTML**: Tags apropriadas (header, main, section, footer)
-- ✅ **ARIA labels**: Em links e botões quando necessário
-- ✅ **Contrast ratios**: Paleta de cores acessível
-- ✅ **Keyboard navigation**: Focus states visíveis
-- ✅ **Alt text**: Preparado para descrições de imagens
+## Qualidade
 
-### SEO
-- ✅ **Meta tags**: Completas e otimizadas
-- ✅ **Sitemap**: Fácil de gerar via next-sitemap
-- ✅ **Robots.txt**: Configuração de crawling
-- ✅ **Structured data**: Preparado para JSON-LD
-
-## 🔧 Melhorias Opcionais
-
-### Curto Prazo
-- [ ] Adicionar animações com Framer Motion
-- [ ] Implementar scroll suave entre seções
-- [ ] Adicionar tema dark/light toggle manual
-- [ ] Criar sitemap.xml automatizado
-
-### Médio Prazo
-- [ ] Integrar com CMS headless (Sanity, Contentful)
-- [ ] Adicionar blog com MDX
-- [ ] Implementar Analytics (Google Analytics, Vercel Analytics)
-- [ ] Adicionar testes unitários (Jest + Testing Library)
-
-### Longo Prazo
-- [ ] Internacionalização (i18n) PT/EN
-- [ ] PWA (Progressive Web App)
-- [ ] Sistema de comentários no blog
-- [ ] Dashboard admin para gerenciar conteúdo
-
-## 📝 Customização
-
-### Atualizar Conteúdo
-Edite o arquivo [data/portfolio.ts](data/portfolio.ts) para atualizar:
-- Skills e tecnologias
-- Experiências profissionais
-- Projetos
-
-### Alterar Cores
-Modifique as variáveis CSS em [styles/globals.css](styles/globals.css):
-```css
-:root {
-  --color-accent: #2563eb; /* Sua cor de destaque */
-}
-```
-
-### Adicionar Nova Seção
-1. Crie componente em `sections/NomeSecao.tsx`
-2. Crie CSS Module em `sections/NomeSecao.module.css`
-3. Importe e adicione em `app/page.tsx`
-
-## 📄 Licença
-
-Este projeto é de código aberto e está disponível para uso pessoal e profissional.
-
----
-
-**Desenvolvido com ❤️ usando Next.js e TypeScript**
+- Lighthouse (build de produção, localhost): desktop 100 em todas as categorias; no mobile, performance ~95 e 100 nas demais.
+- Acessibilidade: landmarks, skip link, um único `h1`, diagramas com descrição textual, foco gerenciado no menu
+  mobile e mensagens de status/erro com `role="status"`/`role="alert"`.
+- Verificação completa: `npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run test:e2e`.
