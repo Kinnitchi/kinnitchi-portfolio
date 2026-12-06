@@ -21,11 +21,18 @@ const MESSAGE: Record<CopyState, string> = {
   error: "Não consegui copiar — selecione o endereço e use Ctrl+C.",
 };
 
+/** `large` is for when the address is the page's only call to action. */
+const ADDRESS_SIZE = {
+  default: "text-[clamp(1.5rem,1.1rem+1.6vw,2.25rem)]",
+  large: "text-[clamp(1.5rem,0.6rem+3.2vw,3.5rem)]",
+} as const;
+
 interface CopyEmailButtonProps {
   email: string;
+  size?: keyof typeof ADDRESS_SIZE;
 }
 
-export default function CopyEmailButton({ email }: CopyEmailButtonProps) {
+export default function CopyEmailButton({ email, size = "default" }: CopyEmailButtonProps) {
   const [state, setState] = useState<CopyState>("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,7 +65,7 @@ export default function CopyEmailButton({ email }: CopyEmailButtonProps) {
       <div className="flex items-center gap-3">
         <a
           href={`mailto:${email}`}
-          className="link-underline font-serif text-[clamp(1.5rem,1.1rem+1.6vw,2.25rem)] leading-tight text-paper"
+          className={`link-underline font-serif leading-tight text-paper ${ADDRESS_SIZE[size]}`}
         >
           {email}
         </a>

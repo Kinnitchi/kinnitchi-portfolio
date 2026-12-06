@@ -100,6 +100,10 @@ Para testar um deploy já publicado: `E2E_BASE_URL=https://… npm run test:e2e`
 
 ## Formulário de contato
 
+O formulário só aparece quando `RESEND_API_KEY` existe **no build**. Sem ela, a seção de contato oferece contato direto: e-mail (link + copiar), LinkedIn e GitHub, sem nenhum serviço externo.
+
+Para ativar: crie uma conta gratuita no [Resend](https://resend.com) com o mesmo e-mail que deve receber as mensagens, gere uma API key, defina `RESEND_API_KEY` na Vercel e faça um novo deploy.
+
 `POST /api/contact` valida a mensagem e a envia pelo [Resend](https://resend.com). As verificações, na ordem:
 
 1. Origem diferente do site, ou `Sec-Fetch-Site` cross-site → 403
@@ -115,7 +119,7 @@ Variáveis de ambiente (veja `.env.example`):
 
 | Variável             | Obrigatória | Descrição                                                           |
 | -------------------- | ----------- | ------------------------------------------------------------------- |
-| `RESEND_API_KEY`     | sim         | Sem ela a rota responde 503 e o formulário mostra o e-mail direto    |
+| `RESEND_API_KEY`     | para o formulário | Sem ela o formulário não aparece (e a rota responde 503) |
 | `CONTACT_TO_EMAIL`   | não         | Destino; o padrão é o e-mail de `data/portfolio.ts`                  |
 | `CONTACT_FROM_EMAIL` | não         | Remetente; o padrão é `onboarding@resend.dev`                        |
 
@@ -128,7 +132,7 @@ O rate limit fica em memória, por instância serverless: barra rajadas, mas nã
 ## Deploy (Vercel)
 
 1. Importe o repositório (preset Next.js).
-2. Defina `RESEND_API_KEY` (e, se quiser, `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL`) em Production e Preview.
+2. Opcional: defina `RESEND_API_KEY` para ativar o formulário (e, se quiser, `CONTACT_TO_EMAIL` / `CONTACT_FROM_EMAIL`) em Production e Preview.
 3. Faça o deploy.
 
 ## Qualidade

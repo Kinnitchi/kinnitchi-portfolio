@@ -153,7 +153,7 @@ export const sectionCopy = {
   },
   contato: {
     title: { lead: "Vamos modelar o ", emphasis: "próximo processo", suffix: "?" },
-    lead: "Conte o que você precisa: um processo novo, uma integração com o ERP ou um portal que merece outra cara. A mensagem chega direto no meu e-mail.",
+    lead: "Conte o que você precisa: um processo novo, uma integração com o ERP ou um portal que merece outra cara.",
   },
 } as const satisfies Record<string, SectionCopy>;
 

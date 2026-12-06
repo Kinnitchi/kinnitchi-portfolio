@@ -96,6 +96,17 @@ test.describe("home page", () => {
     await expect(page).toHaveURL(/#contato$/);
   });
 
+  test("always offers direct contact by e-mail and LinkedIn", async ({ page }) => {
+    await page.goto("/#contato");
+    const contact = page.locator("#contato");
+
+    await expect(contact.getByRole("link", { name: EMAIL })).toHaveAttribute("href", `mailto:${EMAIL}`);
+    await expect(contact.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/kinnitchi/",
+    );
+  });
+
   test("validates the contact form, then sends it", async ({ page }) => {
     const payloads: unknown[] = [];
     await page.route("**/api/contact", async (route) => {
@@ -109,6 +120,7 @@ test.describe("home page", () => {
     await page.goto("/#contato");
     const name = page.getByLabel("Nome", { exact: true });
     const submit = page.getByRole("button", { name: "Enviar mensagem" });
+    test.skip((await submit.count()) === 0, "built without RESEND_API_KEY: the form is intentionally absent");
 
     await submit.click();
     await expect(name).toHaveAttribute("aria-invalid", "true");

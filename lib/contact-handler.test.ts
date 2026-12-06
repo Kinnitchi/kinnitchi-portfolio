@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createContactHandler, type ContactHandlerDeps } from "./contact-handler";
+import { createContactHandler, isEmailDeliveryConfigured, type ContactHandlerDeps } from "./contact-handler";
 import { createRateLimiter } from "./rate-limit";
 
 const URL_ = "https://kinnitchi-portfolio.vercel.app/api/contact";
@@ -188,5 +188,13 @@ describe("contact handler", () => {
     await handle(makeRequest(body));
 
     expect(JSON.stringify(vi.mocked(deps.logError).mock.calls)).not.toContain(body.message);
+  });
+});
+
+describe("isEmailDeliveryConfigured", () => {
+  it("is true only when a non-blank Resend API key is present", () => {
+    expect(isEmailDeliveryConfigured({ RESEND_API_KEY: "re_key" })).toBe(true);
+    expect(isEmailDeliveryConfigured({ RESEND_API_KEY: "   " })).toBe(false);
+    expect(isEmailDeliveryConfigured({})).toBe(false);
   });
 });

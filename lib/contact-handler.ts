@@ -15,10 +15,19 @@ export interface ContactResponse {
   readonly fieldErrors?: FieldErrors;
 }
 
+type Env = Readonly<Record<string, string | undefined>>;
+
+const resendApiKey = (env: Env): string | undefined => env.RESEND_API_KEY?.trim() || undefined;
+
+/** Whether the form can deliver mail. Without it the site offers direct contact (e-mail, LinkedIn) only. */
+export function isEmailDeliveryConfigured(env: Env): boolean {
+  return resendApiKey(env) !== undefined;
+}
+
 export interface ContactHandlerDeps {
   readonly limiter: RateLimiter;
   readonly sendEmail: SendEmail;
-  readonly readEnv: () => Readonly<Record<string, string | undefined>>;
+  readonly readEnv: () => Env;
   readonly logError: (message: string, context?: Readonly<Record<string, unknown>>) => void;
 }
 
@@ -98,7 +107,7 @@ export function createContactHandler(deps: ContactHandlerDeps): (request: Reques
     if (!parsed.success) return failure(422, MESSAGES.invalid, { fieldErrors: parsed.fieldErrors });
 
     const env = deps.readEnv();
-    const apiKey = env.RESEND_API_KEY?.trim();
+    const apiKey = resendApiKey(env);
     if (!apiKey) {
       deps.logError("[contact] RESEND_API_KEY não configurada; e-mail não enviado.");
       return failure(503, MESSAGES.unavailable);
