@@ -1,79 +1,92 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import Navbar from "@/components/Navbar";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 import Footer from "@/components/Footer";
-import BackToTop from "@/components/BackToTop";
-import ScrollProgress from "@/components/ScrollProgress";
+import Navbar from "@/components/Navbar";
+import { personal } from "@/data/portfolio";
 import "@/styles/globals.css";
 
-const inter = Inter({
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-instrument",
 });
 
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
+
+const TITLE = `${personal.name} — ${personal.role}`;
+const DESCRIPTION =
+  "Especialista TOTVS Fluig: processos BPMN, formulários, datasets, integrações com TOTVS RM e Protheus e portais WCM — com o acabamento de front-end de um produto.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://igoroliveira.dev"),
-  title: {
-    default: "Igor Oliveira | Software Engineer",
-    template: "%s | Igor Oliveira",
-  },
-  description:
-    "Software Engineer especializado em Front-End e soluções enterprise. Expertise em React, Next.js e TypeScript. Desenvolvedor de interfaces modernas e performáticas.",
+  metadataBase: new URL(personal.siteUrl),
+  title: { default: TITLE, template: `%s — ${personal.name}` },
+  description: DESCRIPTION,
   keywords: [
-    "Software Engineer",
-    "Front-End Developer",
+    "TOTVS Fluig",
+    "Especialista Fluig",
+    "Desenvolvedor Fluig",
+    "BPMN",
+    "ECM",
+    "WCM",
+    "TOTVS RM",
+    "Protheus",
+    "Front-end",
     "React",
     "Next.js",
-    "TypeScript",
-    "Fluig",
-    "TOTVS",
-    "JavaScript",
-    "Enterprise Solutions",
   ],
-  authors: [{ name: "Igor Oliveira", url: "https://igoroliveira.dev" }],
-  creator: "Igor Oliveira",
+  authors: [{ name: personal.name, url: personal.siteUrl }],
+  creator: personal.name,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://igoroliveira.dev",
-    title: "Igor Oliveira | Software Engineer",
-    description:
-      "Software Engineer especializado em Front-End e soluções enterprise.",
-    siteName: "Igor Oliveira Portfolio",
+    url: "/",
+    siteName: personal.name,
+    title: TITLE,
+    description: DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Igor Oliveira | Software Engineer",
-    description:
-      "Software Engineer especializado em Front-End e soluções enterprise.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: "#0e0f0e",
+  colorScheme: "dark",
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: personal.name,
+  jobTitle: personal.role,
+  url: personal.siteUrl,
+  email: `mailto:${personal.email}`,
+  sameAs: [personal.linkedin, personal.github],
+  knowsAbout: ["TOTVS Fluig", "BPMN", "TOTVS RM", "Protheus", "React", "Next.js", "TypeScript"],
+};
+
+// Built from static data; escaping "<" keeps the JSON inert inside the <script> tag.
+const jsonLd = JSON.stringify(personJsonLd).replace(/</g, "\\u003c");
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
-      <body className="bg-background text-foreground font-sans antialiased min-h-screen">
-        <ScrollProgress />
+    <html lang="pt-BR" className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-ink font-sans text-paper antialiased">
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
+        >
+          Pular para o conteúdo
+        </a>
         <Navbar />
         {children}
         <Footer />
-        <BackToTop />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       </body>
     </html>
   );

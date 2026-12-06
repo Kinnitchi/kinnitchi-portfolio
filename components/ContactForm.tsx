@@ -210,7 +210,7 @@ export default function ContactForm() {
           type="submit"
           disabled={submitting}
           data-state={status}
-          className="press group inline-grid h-12 min-w-56 items-center rounded-full bg-paper px-6 text-sm font-medium text-ink transition-[background-color,opacity] duration-200 hover:bg-white disabled:cursor-progress disabled:opacity-80"
+          className="press group inline-grid h-12 min-w-56 items-center rounded-full bg-paper px-6 text-sm font-medium text-ink hover:bg-white disabled:cursor-progress disabled:opacity-80"
         >
           {(["idle", "submitting", "success"] as const).map((label) => {
             const active = label === (status === "error" ? "idle" : status);

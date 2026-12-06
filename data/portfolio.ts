@@ -57,7 +57,6 @@ export function stepNumber(id: string): string {
    --------------------------------------------------------- */
 
 export const hero = {
-  eyebrow: `${personal.name} — ${personal.role}`,
   disciplines: "BPM · ECM · WCM · Front-end",
   headline: [
     { lead: "Processos que ", emphasis: "rodam", suffix: "." },
@@ -123,6 +122,44 @@ export const about = {
     "A outra metade do trabalho é front-end. Formulário de Fluig não precisa parecer sistema legado: levo para dentro da plataforma JavaScript moderno, componentes reutilizáveis e atenção a acessibilidade e performance — e uso React, Next.js e TypeScript quando o projeto pede algo fora dela.",
     "Gosto de processo bem desenhado: poucas etapas, regras claras e uma tela que explica sozinha o que o usuário precisa fazer.",
   ],
+  facts: [
+    { term: "Plataforma", detail: "TOTVS Fluig" },
+    { term: "Desde", detail: String(personal.since) },
+    { term: "ERPs", detail: "TOTVS RM · Protheus" },
+    { term: "Front-end", detail: "React · Next.js · TypeScript" },
+  ],
+} as const;
+
+/* ---------------------------------------------------------
+   Section headings
+   --------------------------------------------------------- */
+
+export interface SectionCopy {
+  readonly title: EmphasisLine;
+  readonly lead?: string;
+}
+
+export const sectionCopy = {
+  capacidades: {
+    title: { lead: "A plataforma, ", emphasis: "camada por camada", suffix: "." },
+    lead: "Do desenho do fluxo ao portal que a equipe abre todo dia — tudo dentro do Fluig e conversando com o ERP.",
+  },
+  casos: {
+    title: { lead: "Processos que ", emphasis: "já estão rodando", suffix: "." },
+    lead: "Seis clientes, seis fluxos reais. Os diagramas são versões simplificadas dos processos em produção, desenhados a partir dos próprios dados.",
+  },
+  trajetoria: {
+    title: { lead: "Desde 2021, ", emphasis: "dentro do Fluig", suffix: "." },
+  },
+  contato: {
+    title: { lead: "Vamos modelar o ", emphasis: "próximo processo", suffix: "?" },
+    lead: "Conte o que você precisa: um processo novo, uma integração com o ERP ou um portal que merece outra cara. A mensagem chega direto no meu e-mail.",
+  },
+} as const satisfies Record<string, SectionCopy>;
+
+export const openSource = {
+  title: "Código aberto",
+  lead: "Projetos pessoais e estudos publicados no GitHub.",
 } as const;
 
 /* ---------------------------------------------------------
@@ -450,14 +487,8 @@ export const experiences: readonly Experience[] = [
 ];
 
 /* ---------------------------------------------------------
-   Contact & footer
+   Footer
    --------------------------------------------------------- */
-
-export const contact = {
-  title: { lead: "Vamos modelar o ", emphasis: "próximo processo", suffix: "?" } satisfies EmphasisLine,
-  summary:
-    "Conte o que você precisa: um processo novo, uma integração com o ERP ou um portal que merece outra cara. A mensagem chega direto no meu e-mail.",
-} as const;
 
 export const colophon =
   "Projetado e desenvolvido por Igor Oliveira. Tipografia em Instrument Serif, Inter e JetBrains Mono. Next.js na Vercel.";

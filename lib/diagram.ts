@@ -269,6 +269,77 @@ export function wrapLabel(label: string, maxChars: number): string[] {
   return [truncate(lines[0], maxChars), ellipsiseWords(overflowWords, maxChars)];
 }
 
+/* ---------------------------------------------------------
+   Content bounds — a tight viewBox around what is drawn
+   --------------------------------------------------------- */
+
+export interface LabelMetrics {
+  /** Average advance of one caption / edge-label glyph. */
+  readonly charWidth: number;
+  /** Space a node caption takes beyond its node (gap + text height). */
+  readonly captionSpace: number;
+  readonly edgeLabelGap: number;
+  readonly edgeLabelHeight: number;
+}
+
+export interface Bounds {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+interface Box {
+  readonly x1: number;
+  readonly y1: number;
+  readonly x2: number;
+  readonly y2: number;
+}
+
+const hasCaptionAbove = (n: PositionedNode): boolean =>
+  (n.kind === "gateway" || n.kind === "parallel") && n.label.trim() !== "";
+const hasCaptionBelow = (n: PositionedNode): boolean => (n.kind === "start" || n.kind === "end") && n.label.trim() !== "";
+
+function nodeBox(node: PositionedNode, m: LabelMetrics): Box {
+  const captioned = hasCaptionAbove(node) || hasCaptionBelow(node);
+  const halfWidth = Math.max(node.width / 2, captioned ? (node.label.length * m.charWidth) / 2 : 0);
+
+  return {
+    x1: node.cx - halfWidth,
+    x2: node.cx + halfWidth,
+    y1: node.cy - node.height / 2 - (hasCaptionAbove(node) ? m.captionSpace : 0),
+    y2: node.cy + node.height / 2 + (hasCaptionBelow(node) ? m.captionSpace : 0),
+  };
+}
+
+function edgeBoxes(edge: PositionedEdge, m: LabelMetrics): Box[] {
+  const points = edge.points.map((p) => ({ x1: p.x, y1: p.y, x2: p.x, y2: p.y }));
+  if (!edge.label || !edge.labelAt) return points;
+
+  const textWidth = edge.label.length * m.charWidth;
+  const { x, y } = edge.labelAt;
+  // Mirrors the renderer: beside vertical segments, above horizontal ones.
+  const label =
+    edge.points[0].x === edge.points[1].x
+      ? { x1: x, x2: x + m.edgeLabelGap + textWidth, y1: y - m.edgeLabelHeight / 2, y2: y + m.edgeLabelHeight / 2 }
+      : { x1: x - textWidth / 2, x2: x + textWidth / 2, y1: y - m.edgeLabelGap - m.edgeLabelHeight, y2: y - m.edgeLabelGap };
+
+  return [...points, label];
+}
+
+/** Smallest box containing nodes, captions, edges and edge labels, grown by `margin`. */
+export function contentBounds(layout: DiagramLayout, labels: LabelMetrics, margin = 0): Bounds {
+  const boxes = [...layout.nodes.map((n) => nodeBox(n, labels)), ...layout.edges.flatMap((e) => edgeBoxes(e, labels))];
+  if (boxes.length === 0) return { x: 0, y: 0, width: layout.width, height: layout.height };
+
+  const x1 = Math.min(...boxes.map((b) => b.x1)) - margin;
+  const y1 = Math.min(...boxes.map((b) => b.y1)) - margin;
+  const x2 = Math.max(...boxes.map((b) => b.x2)) + margin;
+  const y2 = Math.max(...boxes.map((b) => b.y2)) + margin;
+
+  return { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+}
+
 export function describeDiagram(spec: DiagramSpec): string {
   const labels = spec.nodes.map((node) => node.label.trim()).filter(Boolean);
   return `Fluxo: ${labels.join(" → ")}`;

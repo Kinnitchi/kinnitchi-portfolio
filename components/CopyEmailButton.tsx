@@ -67,7 +67,7 @@ export default function CopyEmailButton({ email }: CopyEmailButtonProps) {
           onClick={copy}
           aria-label={LABEL[state]}
           data-state={state}
-          className="press relative grid size-10 shrink-0 place-items-center rounded-full border border-line text-muted transition-colors duration-200 hover:border-paper/40 hover:text-paper data-[state=copied]:text-paper"
+          className="press relative grid size-10 shrink-0 place-items-center rounded-full border border-line text-muted hover:border-paper/40 hover:text-paper data-[state=copied]:text-paper"
         >
           <CopyIcon active={!copied} />
           <CheckIcon active={copied} />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_METRICS as M,
+  contentBounds,
   describeDiagram,
   layoutDiagram,
   routeOffsets,
@@ -284,5 +285,72 @@ describe("wrapLabel", () => {
 describe("describeDiagram", () => {
   it("produces an accessible text summary of the flow", () => {
     expect(describeDiagram(linear)).toBe("Fluxo: Início → Aprovar → Aprovado? → Fim → Corrigir");
+  });
+});
+
+describe("contentBounds", () => {
+  const labels = { charWidth: 6, captionSpace: 20, edgeLabelGap: 6, edgeLabelHeight: 10 };
+
+  it("wraps the node boxes, plus a margin, instead of the whole grid", () => {
+    const layout = layoutDiagram({
+      nodes: [
+        { id: "s", kind: "start", label: "", col: 0, row: 0 },
+        { id: "t", kind: "task", label: "Aprovar", col: 1, row: 0 },
+        { id: "e", kind: "end", label: "", col: 2, row: 0 },
+      ],
+      edges: [
+        { from: "s", to: "t" },
+        { from: "t", to: "e" },
+      ],
+    });
+
+    expect(contentBounds(layout, labels, 10)).toEqual({ x: 63, y: 34, width: 298, height: 64 });
+  });
+
+  it("makes room for gateway captions above and event captions below, including their width", () => {
+    const layout = layoutDiagram({
+      nodes: [
+        { id: "s", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "g", kind: "gateway", label: "Aprovado?", col: 1, row: 0 },
+      ],
+      edges: [{ from: "s", to: "g" }],
+    });
+
+    expect(contentBounds(layout, labels, 0)).toEqual({ x: 66, y: 31, width: 173, height: 66 });
+  });
+
+  it("includes the lane used by backward edges", () => {
+    const layout = layoutDiagram({
+      nodes: [
+        { id: "a", kind: "task", label: "", col: 0, row: 0 },
+        { id: "b", kind: "task", label: "", col: 1, row: 0 },
+      ],
+      edges: [
+        { from: "a", to: "b" },
+        { from: "b", to: "a" },
+      ],
+    });
+
+    expect(contentBounds(layout, labels, 0)).toEqual({ x: 32, y: 44, width: 232, height: 66 });
+  });
+
+  it("includes labels beside vertical edges and above horizontal ones", () => {
+    const vertical = layoutDiagram({
+      nodes: [
+        { id: "g", kind: "gateway", label: "", col: 0, row: 0 },
+        { id: "t", kind: "task", label: "", col: 0, row: 1 },
+      ],
+      edges: [{ from: "g", to: "t", label: "Reprovado pela gerência" }],
+    });
+    const horizontal = layoutDiagram({
+      nodes: [
+        { id: "s", kind: "start", label: "", col: 0, row: 0 },
+        { id: "e", kind: "end", label: "", col: 1, row: 0 },
+      ],
+      edges: [{ from: "s", to: "e", label: "Sim" }],
+    });
+
+    expect(contentBounds(vertical, labels, 0)).toEqual({ x: 32, y: 51, width: 196, height: 129 });
+    expect(contentBounds(horizontal, labels, 0)).toEqual({ x: 73, y: 50, width: 150, height: 27 });
   });
 });
