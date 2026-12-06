@@ -73,6 +73,8 @@ export default function ContactForm() {
     const value = event.target.value;
     setValues((current) => ({ ...current, [field]: value }));
     if (status === "success" || status === "error") setStatus("idle");
+    // A send error describes the previous attempt; it stops being true once the visitor edits.
+    if (formError) setFormError("");
 
     // Errors disappear as soon as the field becomes valid; new ones only appear on submit.
     if (field !== HONEYPOT_FIELD && fieldErrors[field] && contactSchema.shape[field].safeParse(value).success) {

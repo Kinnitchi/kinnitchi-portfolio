@@ -86,6 +86,38 @@ describe("contact handler", () => {
     expect(deps.sendEmail).not.toHaveBeenCalled();
   });
 
+  it("returns 403 when the browser reports a cross-site request, even without an Origin header", async () => {
+    const { deps, handle } = setup();
+    const request = makeRequest(body, { origin: null });
+    request.headers.set("sec-fetch-site", "cross-site");
+
+    const res = await handle(request);
+
+    expect(res.status).toBe(403);
+    expect(deps.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("accepts same-origin fetch metadata", async () => {
+    const { handle } = setup();
+    const request = makeRequest(body);
+    request.headers.set("sec-fetch-site", "same-origin");
+
+    const res = await handle(request);
+
+    expect(res.status).toBe(200);
+  });
+
+  it("returns 400 for a malformed Content-Length before reading the body", async () => {
+    const { deps, handle } = setup();
+    const request = makeRequest(body);
+    const malformed = new Request(request, { headers: { ...Object.fromEntries(request.headers), "content-length": "abc" } });
+
+    const res = await handle(malformed);
+
+    expect(res.status).toBe(400);
+    expect(deps.sendEmail).not.toHaveBeenCalled();
+  });
+
   it("accepts requests without an Origin header (same-origin navigations, server tools)", async () => {
     const { handle } = setup();
 

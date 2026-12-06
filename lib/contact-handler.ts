@@ -41,7 +41,13 @@ function reply(status: number, body: ContactResponse, headers: Record<string, st
 const failure = (status: number, error: string, extra: Partial<ContactResponse> = {}, headers = {}) =>
   reply(status, { success: false, error, ...extra }, headers);
 
+/** Fetch Metadata values a browser sends for requests made by this site itself. */
+const SAME_SITE_FETCHES = new Set(["same-origin", "none"]);
+
 function isSameOrigin(request: Request): boolean {
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && !SAME_SITE_FETCHES.has(fetchSite)) return false;
+
   const origin = request.headers.get("origin");
   if (!origin) return true;
 
@@ -67,6 +73,7 @@ export function createContactHandler(deps: ContactHandlerDeps): (request: Reques
     if (!isSameOrigin(request)) return failure(403, MESSAGES.forbidden);
 
     const declaredLength = Number(request.headers.get("content-length") ?? 0);
+    if (!Number.isInteger(declaredLength) || declaredLength < 0) return failure(400, MESSAGES.badRequest);
     if (declaredLength > MAX_BODY_BYTES) return failure(413, MESSAGES.tooLarge);
 
     const rate = deps.limiter.check(clientIp(request));

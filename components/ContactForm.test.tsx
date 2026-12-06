@@ -105,6 +105,19 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText("Nome")).toHaveValue("Ana Souza");
   });
 
+  it("clears the send error as soon as the visitor edits the form again", async () => {
+    vi.stubGlobal("fetch", respond(502, { success: false, error: "Não consegui enviar agora." }));
+    const user = userEvent.setup();
+    render(<ContactForm />);
+    await fillValidForm(user);
+    await user.click(screen.getByRole("button", { name: /enviar mensagem/i }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Não consegui enviar agora."));
+
+    await user.type(screen.getByLabelText("Mensagem"), " Obrigada!");
+
+    expect(screen.getByRole("alert")).toBeEmptyDOMElement();
+  });
+
   it("falls back to a helpful message when the network fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
     const user = userEvent.setup();
