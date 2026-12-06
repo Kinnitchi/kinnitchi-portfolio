@@ -1,117 +1,146 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX } from "react-icons/fi";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { personal, stepNumber, steps } from "@/data/portfolio";
+import { useActiveSection } from "@/hooks/useActiveSection";
+import { cn } from "@/lib/utils";
 
-const links = [
-  { href: "#home", label: "Início" },
-  { href: "#about", label: "Sobre" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projetos" },
-  { href: "#experience", label: "Experiência" },
-  { href: "#contact", label: "Contato" },
-];
+const STEP_IDS: readonly string[] = steps.map((step) => step.id);
+const DESTINATIONS = steps.slice(1);
+const TOTAL_STEPS = String(steps.length).padStart(2, "0");
+/** Matches the `lg` breakpoint where the inline navigation replaces the sheet. */
+const DESKTOP_QUERY = "(min-width: 1024px)";
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(STEP_IDS);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
+  const activeStep = steps.find((step) => step.id === active) ?? steps[0];
 
+  // While the sheet is open: lock page scroll, move focus in, listen for Escape and desktop resize.
   useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return;
+
+    document.body.style.overflow = "hidden";
+    firstLinkRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+
+    const desktop = typeof window.matchMedia === "function" ? window.matchMedia(DESKTOP_QUERY) : null;
+    const onDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop?.addEventListener("change", onDesktop);
+
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      desktop?.removeEventListener("change", onDesktop);
+    };
   }, [open]);
+
+  // Behaves like a disclosure: tabbing out of the header closes the sheet.
+  function handleBlur(event: FocusEvent<HTMLElement>): void {
+    const next = event.relatedTarget;
+    if (open && next instanceof Node && !event.currentTarget.contains(next)) setOpen(false);
+  }
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/90 backdrop-blur-lg border-b border-white/5 shadow-lg shadow-black/20"
-          : "bg-transparent"
-      }`}
+      onBlur={handleBlur}
+      data-elevated={active !== steps[0].id || open}
+      className="site-header fixed inset-x-0 top-0 z-50"
     >
-      <nav
-        className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between"
-        aria-label="Navegação principal"
-      >
-        {/* Logo */}
+      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-6 px-5 sm:px-8 lg:px-12">
         <a
-          href="#home"
-          className="font-black text-xl tracking-tight focus-visible:outline-none"
-          aria-label="Igor Oliveira – ir para o início"
+          href={`#${steps[0].id}`}
+          aria-label={`${personal.name} — voltar ao início`}
+          className="flex items-center gap-2.5 text-paper"
         >
-          <span className="gradient-text">IO</span>
-          <span className="text-foreground">.</span>
+          <span aria-hidden="true" className="size-3 rounded-full border-[1.5px] border-current" />
+          <span className="font-serif text-xl leading-none">{personal.name}</span>
         </a>
 
-        {/* Desktop links */}
-        <ul className="hidden md:flex items-center gap-8" role="list">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="text-sm text-muted hover:text-foreground transition-colors duration-200 relative group focus-visible:outline-none focus-visible:text-foreground"
-              >
-                {link.label}
-                <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-accent group-hover:w-full transition-all duration-300" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p
+          data-testid="step-indicator"
+          className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted md:block"
+        >
+          Etapa <span className="text-paper tabular-nums">{stepNumber(activeStep.id)}</span>/{TOTAL_STEPS} ·{" "}
+          {activeStep.label}
+        </p>
 
-        {/* Mobile toggle */}
+        <nav aria-label="Navegação principal" className="ml-auto hidden lg:block">
+          <ul className="flex items-center gap-7" role="list">
+            {DESTINATIONS.map((step) => {
+              const current = step.id === active;
+              return (
+                <li key={step.id}>
+                  <a
+                    href={`#${step.id}`}
+                    aria-current={current ? "location" : undefined}
+                    className="relative flex items-center gap-2 py-2 text-sm text-muted transition-colors duration-200 hover:text-paper aria-[current=location]:text-paper"
+                  >
+                    <span aria-hidden="true" data-active={current} className="nav-dot" />
+                    {step.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
         <button
-          onClick={() => setOpen((v) => !v)}
-          className="md:hidden p-2 rounded-lg text-muted hover:text-foreground hover:bg-white/5 transition-all duration-200"
+          ref={toggleRef}
+          type="button"
+          onClick={() => setOpen((value) => !value)}
           aria-label={open ? "Fechar menu" : "Abrir menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
+          data-state={open ? "open" : "closed"}
+          className="menu-toggle press ml-auto grid size-10 place-items-center rounded-full text-paper lg:hidden"
         >
-          {open ? (
-            <FiX className="w-5 h-5" />
-          ) : (
-            <FiMenu className="w-5 h-5" />
-          )}
+          <span aria-hidden="true" className="menu-glyph">
+            <span />
+            <span />
+          </span>
         </button>
-      </nav>
+      </div>
 
-      {/* Mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden bg-background/95 backdrop-blur-lg border-b border-white/5"
-          >
-            <ul
-              className="max-w-6xl mx-auto px-6 py-6 flex flex-col gap-5"
-              role="list"
-            >
-              {links.map((link) => (
-                <li key={link.href}>
+      <div id="mobile-menu" data-state={open ? "open" : "closed"} className="sheet lg:hidden">
+        <nav aria-label="Menu" className="mx-auto max-w-[90rem] px-5 pb-10 pt-6 sm:px-8">
+          <ol className="flex flex-col" role="list">
+            {DESTINATIONS.map((step, index) => {
+              const current = step.id === active;
+              return (
+                <li key={step.id} className="border-b border-line">
                   <a
-                    href={link.href}
-                    className="text-muted hover:text-foreground transition-colors text-base font-medium block"
+                    ref={index === 0 ? firstLinkRef : undefined}
+                    href={`#${step.id}`}
                     onClick={() => setOpen(false)}
+                    aria-current={current ? "location" : undefined}
+                    className={cn(
+                      "flex items-baseline gap-4 py-4 font-serif text-4xl text-paper",
+                      current && "italic",
+                    )}
                   >
-                    {link.label}
+                    <span aria-hidden="true" className="font-mono text-xs tracking-[0.14em] text-muted">
+                      {stepNumber(step.id)}
+                    </span>
+                    {step.label}
                   </a>
                 </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              );
+            })}
+          </ol>
+        </nav>
+      </div>
     </header>
   );
 }

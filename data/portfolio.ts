@@ -1,205 +1,463 @@
+import type { DiagramSpec } from "@/lib/diagram";
+
 /* =========================================================
-   Portfolio Data — Single source of truth for all content
+   Portfolio content — single source of truth.
+   Components render this data; they never hardcode copy.
    ========================================================= */
 
 export const personal = {
   name: "Igor Oliveira",
-  role: "Software Engineer",
-  tagline: "Front-End Developer & Enterprise Solutions Specialist",
-  description:
-    "Desenvolvedor especializado em criar soluções web escaláveis e de alta performance. Expertise em React, Next.js e plataformas enterprise como Fluig (TOTVS). Apaixonado por código limpo, UX e boas práticas.",
+  role: "Especialista TOTVS Fluig",
   location: "Brasil",
-  email: "igor@igoroliveira.dev",
+  email: "igor.kinnitchi@gmail.com",
   github: "https://github.com/Kinnitchi",
-  linkedin: "https://linkedin.com/in/igoroliveira",
+  githubUser: "Kinnitchi",
+  linkedin: "https://www.linkedin.com/in/kinnitchi/",
+  siteUrl: "https://kinnitchi-portfolio.vercel.app",
+  since: 2021,
   availableForWork: true,
-};
+} as const;
 
-/* --------------------------------------------------------- */
-
-export interface Skill {
-  name: string;
-  category: "frontend" | "backend" | "tools" | "platform";
+/** Emphasised phrase rendered as `lead <em>emphasis</em>suffix`. */
+export interface EmphasisLine {
+  readonly lead: string;
+  readonly emphasis: string;
+  readonly suffix?: string;
 }
 
-export const skills: Skill[] = [
-  // Frontend
-  { name: "HTML5", category: "frontend" },
-  { name: "CSS3", category: "frontend" },
-  { name: "JavaScript", category: "frontend" },
-  { name: "TypeScript", category: "frontend" },
-  { name: "React", category: "frontend" },
-  { name: "Next.js", category: "frontend" },
-  { name: "jQuery", category: "frontend" },
-  { name: "Bootstrap", category: "frontend" },
+/* ---------------------------------------------------------
+   Page flow — each section is a step of the "process".
+   --------------------------------------------------------- */
 
-  // Backend
-  { name: "Java", category: "backend" },
-  { name: "SQL", category: "backend" },
-  { name: "API REST", category: "backend" },
-  { name: "BPMN 2.0", category: "backend" },
+export type StepKind = "start" | "task" | "end";
 
-  // Platform
-  { name: "Fluig (TOTVS)", category: "platform" },
+export interface Step {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: StepKind;
+}
 
-  // Tools
-  { name: "Git", category: "tools" },
-  { name: "Azure DevOps", category: "tools" },
+export const steps: readonly Step[] = [
+  { id: "inicio", label: "Início", kind: "start" },
+  { id: "sobre", label: "Sobre", kind: "task" },
+  { id: "capacidades", label: "Capacidades", kind: "task" },
+  { id: "casos", label: "Casos", kind: "task" },
+  { id: "trajetoria", label: "Trajetória", kind: "task" },
+  { id: "contato", label: "Contato", kind: "end" },
 ];
 
-export const skillCategories: Record<
-  Skill["category"],
-  { label: string; color: string }
-> = {
-  frontend: { label: "Front-End", color: "text-cyan-400" },
-  backend: { label: "Back-End", color: "text-emerald-400" },
-  platform: { label: "Plataformas", color: "text-violet-400" },
-  tools: { label: "Ferramentas", color: "text-orange-400" },
-};
-
-/* --------------------------------------------------------- */
-
-export interface Experience {
-  company: string;
-  role: string;
-  period: string;
-  description: string[];
-  technologies: string[];
-  current?: boolean;
+export function stepNumber(id: string): string {
+  const index = steps.findIndex((step) => step.id === id);
+  if (index === -1) throw new Error(`Unknown step "${id}".`);
+  return String(index + 1).padStart(2, "0");
 }
 
-export const experiences: Experience[] = [
+/* ---------------------------------------------------------
+   Hero
+   --------------------------------------------------------- */
+
+export const hero = {
+  eyebrow: `${personal.name} — ${personal.role}`,
+  disciplines: "BPM · ECM · WCM · Front-end",
+  headline: [
+    { lead: "Processos que ", emphasis: "rodam", suffix: "." },
+    { lead: "Interfaces que ", emphasis: "convencem", suffix: "." },
+  ] satisfies readonly EmphasisLine[],
+  summary:
+    "Desde 2021 transformo processos de negócio em fluxos BPMN, formulários, datasets e portais WCM no Fluig — e entrego a camada de interface com o cuidado de um produto.",
+  availability: "Disponível para novos projetos",
+  primaryCta: { label: "Ver casos", href: "#casos" },
+  secondaryCta: { label: "Falar comigo", href: "#contato" },
+  diagram: {
+    nodes: [
+      { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+      { id: "request", kind: "task", label: "Solicitação", col: 1, row: 0 },
+      { id: "approve", kind: "gateway", label: "Aprova?", col: 2, row: 0 },
+      { id: "integrate", kind: "task", label: "Integração ERP", col: 3, row: 0 },
+      { id: "end", kind: "end", label: "Fim", col: 4, row: 0 },
+      { id: "adjust", kind: "task", label: "Ajuste", col: 2, row: 1 },
+    ],
+    edges: [
+      { from: "start", to: "request" },
+      { from: "request", to: "approve" },
+      { from: "approve", to: "integrate", label: "Sim" },
+      { from: "integrate", to: "end" },
+      { from: "approve", to: "adjust", label: "Não" },
+      { from: "adjust", to: "request" },
+    ],
+  } satisfies DiagramSpec,
+  tokenPath: ["start", "request", "approve", "integrate", "end"] as const,
+};
+
+/* ---------------------------------------------------------
+   Proof — counted from the Fluig project workspace.
+   --------------------------------------------------------- */
+
+export interface Metric {
+  readonly value: number;
+  readonly label: string;
+}
+
+export const metrics: readonly Metric[] = [
+  { value: 119, label: "processos BPMN" },
+  { value: 112, label: "formulários" },
+  { value: 92, label: "datasets" },
+  { value: 65, label: "widgets WCM" },
+  { value: 11, label: "empresas atendidas" },
+];
+
+export const metricsNote = "Levantamento do meu workspace de projetos Fluig, 2021–2026.";
+
+/* ---------------------------------------------------------
+   About
+   --------------------------------------------------------- */
+
+export const about = {
+  quote: {
+    lead: "Fluig é onde o processo da empresa vira software. Meu trabalho é fazer esse software ser ",
+    emphasis: "fácil de usar",
+    suffix: ".",
+  } satisfies EmphasisLine,
+  paragraphs: [
+    "Comecei em 2021 automatizando processos no Fluig e nunca mais saí dele. Desde então modelei fluxos de aprovação, rotinas de RH e fiscais, integrações com TOTVS RM e Protheus e portais corporativos para empresas de educação, meios de pagamento, cooperativismo de crédito, incorporação e indústria.",
+    "A outra metade do trabalho é front-end. Formulário de Fluig não precisa parecer sistema legado: levo para dentro da plataforma JavaScript moderno, componentes reutilizáveis e atenção a acessibilidade e performance — e uso React, Next.js e TypeScript quando o projeto pede algo fora dela.",
+    "Gosto de processo bem desenhado: poucas etapas, regras claras e uma tela que explica sozinha o que o usuário precisa fazer.",
+  ],
+} as const;
+
+/* ---------------------------------------------------------
+   Capabilities — the platform, layer by layer.
+   --------------------------------------------------------- */
+
+export interface Capability {
+  readonly title: string;
+  readonly description: string;
+  readonly tags: readonly string[];
+}
+
+export const capabilities: readonly Capability[] = [
+  {
+    title: "Processos BPMN 2.0",
+    description:
+      "Fluxos com gateways exclusivos e paralelos, mecanismos de atribuição, service tasks, jobs e eventos de processo como beforeTaskSave e afterProcessCreate.",
+    tags: ["Gateways", "Mecanismos", "Service tasks", "Eventos"],
+  },
+  {
+    title: "Formulários",
+    description:
+      "Regras de tela em displayFields, enableFields e validateForm, tabelas pai × filho e validações que falam a língua de quem preenche.",
+    tags: ["displayFields", "validateForm", "Pai × filho"],
+  },
+  {
+    title: "Datasets e integrações",
+    description:
+      "Datasets customizados e sincronizados, consultas SQL e integrações com TOTVS RM, Protheus e APIs REST — com tratativa para quando a integração falha.",
+    tags: ["TOTVS RM", "Protheus", "REST", "SQL"],
+  },
+  {
+    title: "WCM e portais",
+    description:
+      "Widgets e páginas de portal em FreeMarker e JavaScript: consultas, painéis administrativos, canais de atendimento e utilitários para o time.",
+    tags: ["Widgets", "FreeMarker", "WCMAPI"],
+  },
+  {
+    title: "Relatórios",
+    description: "Relatórios BIRT e geradores de relatório sobre datasets para RH, fiscal e alçadas de aprovação.",
+    tags: ["BIRT", "Datasets"],
+  },
+  {
+    title: "Front-end moderno",
+    description:
+      "React, Next.js e TypeScript fora da plataforma; dentro dela, o mesmo cuidado com acessibilidade, performance e componentes reutilizáveis.",
+    tags: ["React", "Next.js", "TypeScript"],
+  },
+];
+
+/* ---------------------------------------------------------
+   Case studies — diagrams simplified from the real flows.
+   --------------------------------------------------------- */
+
+export interface CaseStudy {
+  readonly slug: string;
+  readonly client: string;
+  readonly sector?: string;
+  readonly area: string;
+  readonly processCount: number;
+  readonly title: string;
+  readonly flow: string;
+  readonly summary: string;
+  readonly stack: readonly string[];
+  readonly otherProcesses: readonly string[];
+  readonly diagram: DiagramSpec;
+}
+
+export const caseStudies: readonly CaseStudy[] = [
+  {
+    slug: "cruzeiro-do-sul",
+    client: "Cruzeiro do Sul",
+    sector: "Educação",
+    area: "RH",
+    processCount: 31,
+    title: "Desligamento integrado ao TOTVS RM",
+    flow: "Desligamento — iniciativa do colaborador",
+    summary:
+      "O processo nasce sozinho: um job consulta a API do RM, encontra os desligamentos e abre as solicitações no Fluig. A carta de rescisão passa por aprovação e o anexo final volta para o ERP, com uma atividade de tratativa para quando a integração falha.",
+    stack: ["TOTVS RM", "Job agendado", "Datasets", "Service task"],
+    otherProcesses: ["Admissão digital", "Pagamento de tributos", "Alçadas de aprovação", "Bolsa de estudos"],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Job RM", col: 0, row: 0 },
+        { id: "approve", kind: "task", label: "Aprovar carta de rescisão", col: 1, row: 0 },
+        { id: "ok", kind: "gateway", label: "Aprovado?", col: 2, row: 0 },
+        { id: "rm", kind: "task", label: "Integrar anexo ao RM", col: 3, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 4, row: 0 },
+        { id: "fix", kind: "task", label: "Anexar carta corrigida", col: 2, row: 1 },
+      ],
+      edges: [
+        { from: "start", to: "approve" },
+        { from: "approve", to: "ok" },
+        { from: "ok", to: "rm", label: "Sim" },
+        { from: "rm", to: "end" },
+        { from: "ok", to: "fix", label: "Não" },
+        { from: "fix", to: "approve" },
+      ],
+    },
+  },
+  {
+    slug: "acqio",
+    client: "Acqio",
+    sector: "Meios de pagamento",
+    area: "Benefícios",
+    processCount: 30,
+    title: "AcqioFlex: reembolso com portal próprio",
+    flow: "Reembolso AcqioFlex",
+    summary:
+      "Reembolso do benefício flexível com aprovação de Gente & Gestão e lançamento automático no Protheus. Dois widgets WCM completam o produto — um voltado ao colaborador e outro à administração do programa.",
+    stack: ["Protheus", "Widgets WCM", "Service task", "Tratativa de erro"],
+    otherProcesses: [
+      "Conheça seu Fornecedor (KYS)",
+      "Adiantamento e prestação de contas",
+      "Solicitação de compras",
+      "Canal de denúncia",
+    ],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "request", kind: "task", label: "Solicitar reembolso", col: 1, row: 0 },
+        { id: "people", kind: "task", label: "Gente & Gestão", col: 2, row: 0 },
+        { id: "ok", kind: "gateway", label: "Aprova?", col: 3, row: 0 },
+        { id: "erp", kind: "task", label: "Integrar Protheus", col: 4, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 5, row: 0 },
+      ],
+      edges: [
+        { from: "start", to: "request" },
+        { from: "request", to: "people" },
+        { from: "people", to: "ok" },
+        { from: "ok", to: "erp", label: "Sim" },
+        { from: "erp", to: "end" },
+        { from: "ok", to: "request", label: "Revisar" },
+      ],
+    },
+  },
+  {
+    slug: "sicoob",
+    client: "Sicoob",
+    sector: "Cooperativa de crédito",
+    area: "RH",
+    processCount: 29,
+    title: "Uma central de RH inteira no Fluig",
+    flow: "Movimentação interna — promoções",
+    summary:
+      "Férias, ponto, jornada, banco de horas, benefícios, movimentações e desligamento em processos padronizados e integrados ao TOTVS RM, com sincronização de usuários, gestão de permissões e um gerador de relatórios.",
+    stack: ["TOTVS RM", "Service tasks", "Gateways", "Relatórios"],
+    otherProcesses: ["Ponto eletrônico", "Banco de horas", "Auxílio creche", "Sincronizador de usuários"],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "attach", kind: "task", label: "Checar anexos", col: 1, row: 0 },
+        { id: "review", kind: "task", label: "Analisar solicitação", col: 2, row: 0 },
+        { id: "ok", kind: "gateway", label: "Validado?", col: 3, row: 0 },
+        { id: "rm", kind: "task", label: "Integrar com RM", col: 4, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 5, row: 0 },
+        { id: "edit", kind: "task", label: "Editar", col: 3, row: 1 },
+      ],
+      edges: [
+        { from: "start", to: "attach" },
+        { from: "attach", to: "review" },
+        { from: "review", to: "ok" },
+        { from: "ok", to: "rm", label: "Sim" },
+        { from: "rm", to: "end" },
+        { from: "ok", to: "edit", label: "Editar" },
+        { from: "edit", to: "review" },
+      ],
+    },
+  },
+  {
+    slug: "bauminas",
+    client: "Bauminas",
+    sector: "Indústria química",
+    area: "Fiscal & Comercial",
+    processCount: 13,
+    title: "Refaturamento com alçada em paralelo",
+    flow: "Refaturamento — operação de risco",
+    summary:
+      "Quando uma nota precisa ser refaturada, o fiscal define o risco e a contabilidade valida. A partir daí, entrada da NF e faturamento correm em paralelo com a alçada comercial — gerência, diretoria comercial, CMO Latam e diretoria financeira — até a validação final.",
+    stack: ["Gateway paralelo", "Alçadas", "Notas fiscais", "Mecanismos"],
+    otherProcesses: ["Troca de NF", "Devolução de vendas", "NF fora do prazo", "Gestão de mudanças (MOC)"],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "risk", kind: "task", label: "Risco fiscal", col: 1, row: 0 },
+        { id: "accounting", kind: "task", label: "Validação contábil", col: 2, row: 0 },
+        { id: "split", kind: "parallel", label: "", col: 3, row: 0 },
+        { id: "billing", kind: "task", label: "NF e faturamento", col: 4, row: 0 },
+        { id: "chain", kind: "task", label: "Alçada comercial", col: 4, row: 1 },
+        { id: "join", kind: "parallel", label: "", col: 5, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 6, row: 0 },
+      ],
+      edges: [
+        { from: "start", to: "risk" },
+        { from: "risk", to: "accounting" },
+        { from: "accounting", to: "split" },
+        { from: "split", to: "billing" },
+        { from: "split", to: "chain" },
+        { from: "billing", to: "join" },
+        { from: "chain", to: "join" },
+        { from: "join", to: "end" },
+      ],
+    },
+  },
+  {
+    slug: "eztec",
+    client: "EZTEC",
+    sector: "Incorporação imobiliária",
+    area: "Engenharia & Suprimentos",
+    processCount: 7,
+    title: "Aditivos de obra com oito pontos de decisão",
+    flow: "Aditivo de obra",
+    summary:
+      "Aditivo contratual de obra com aprovação inicial, análises e validações em série, cotação, termo assinado com empreiteiros e liberação de saldo orçamentário. Cada decisão pode devolver a solicitação para revisão ou encerrá-la.",
+    stack: ["8 gateways", "Links intermediários", "Orçamento", "Assinatura de termo"],
+    otherProcesses: ["Serviço jurídico", "Reembolso de despesas", "Treinamento e avaliação de eficácia", "Plano de ação"],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "first", kind: "task", label: "Aprovação inicial", col: 1, row: 0 },
+        { id: "checks", kind: "task", label: "Análise e validações", col: 2, row: 0 },
+        { id: "term", kind: "gateway", label: "Com termo?", col: 3, row: 0 },
+        { id: "sign", kind: "task", label: "Assinar termo", col: 4, row: 0 },
+        { id: "quote", kind: "task", label: "Cotação", col: 4, row: 1 },
+        { id: "budget", kind: "task", label: "Liberar saldo", col: 5, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 6, row: 0 },
+      ],
+      edges: [
+        { from: "start", to: "first" },
+        { from: "first", to: "checks" },
+        { from: "checks", to: "term" },
+        { from: "term", to: "sign", label: "Sim" },
+        { from: "term", to: "quote", label: "Não" },
+        { from: "sign", to: "budget" },
+        { from: "quote", to: "budget" },
+        { from: "budget", to: "end" },
+      ],
+    },
+  },
+  {
+    slug: "ecp",
+    client: "ECP",
+    area: "Qualidade",
+    processCount: 7,
+    title: "Não conformidade, do registro ao plano de ação",
+    flow: "Registro de não conformidade (RNC)",
+    summary:
+      "A RNC é avaliada, ajustada quando necessário e respondida pela área responsável. Se a resposta procede, o próprio processo abre o plano de ação; se não, a RNC volta para nova resposta ou troca de área.",
+    stack: ["Service task", "Tratativa de erro", "Widgets WCM", "Links intermediários"],
+    otherProcesses: ["Plano de competição", "Matriz de treinamento", "Matriz de conhecimento", "Consulta de processos"],
+    diagram: {
+      nodes: [
+        { id: "start", kind: "start", label: "Início", col: 0, row: 0 },
+        { id: "evaluate", kind: "task", label: "Avaliar RNC", col: 1, row: 0 },
+        { id: "approved", kind: "gateway", label: "Aprovada?", col: 2, row: 0 },
+        { id: "answer", kind: "task", label: "Responder", col: 3, row: 0 },
+        { id: "valid", kind: "gateway", label: "Procede?", col: 4, row: 0 },
+        { id: "plan", kind: "task", label: "Plano de ação", col: 5, row: 0 },
+        { id: "end", kind: "end", label: "Fim", col: 6, row: 0 },
+        { id: "adjust", kind: "task", label: "Ajustar RNC", col: 2, row: 1 },
+      ],
+      edges: [
+        { from: "start", to: "evaluate" },
+        { from: "evaluate", to: "approved" },
+        { from: "approved", to: "answer", label: "Sim" },
+        { from: "answer", to: "valid" },
+        { from: "valid", to: "plan", label: "Sim" },
+        { from: "plan", to: "end" },
+        { from: "approved", to: "adjust", label: "Não" },
+        { from: "adjust", to: "evaluate" },
+        { from: "valid", to: "answer", label: "Não" },
+      ],
+    },
+  },
+];
+
+/* ---------------------------------------------------------
+   Experience
+   --------------------------------------------------------- */
+
+export interface Experience {
+  readonly company: string;
+  readonly role: string;
+  readonly period: string;
+  readonly current?: boolean;
+  readonly highlights: readonly string[];
+  readonly stack: readonly string[];
+}
+
+export const experiences: readonly Experience[] = [
   {
     company: "Cruzeiro do Sul",
     role: "Front-End Developer",
-    period: "2024 – Presente",
+    period: "2024 — hoje",
     current: true,
-    description: [
-      "Desenvolvimento de soluções corporativas enterprise utilizando plataforma Fluig (TOTVS)",
-      "Criação de interfaces web para gestão acadêmica e administrativa",
-      "Suporte técnico e implementação de melhorias em sistemas legados",
-      "Participação em projetos de modernização da infraestrutura web",
+    highlights: [
+      "Processos de RH, fiscal, tesouraria e compras no Fluig, integrados ao TOTVS RM.",
+      "Admissão digital, desligamento automático via job e alçadas de aprovação.",
+      "Widgets WCM e relatórios para RH e aprovações.",
     ],
-    technologies: ["Fluig", "JavaScript", "jQuery", "BPMN", "API REST", "SQL"],
+    stack: ["Fluig", "TOTVS RM", "JavaScript", "BPMN", "SQL", "API REST"],
   },
   {
     company: "Acqio",
     role: "Software Engineer",
-    period: "2022 – 2024",
-    description: [
-      "Desenvolvimento de soluções corporativas enterprise utilizando plataforma Fluig (TOTVS)",
-      "Desenvolvimento de interfaces modernas e responsivas para aplicações web",
-      "Implementação de componentes reutilizáveis seguindo padrões de design system",
-      "Otimização de performance e acessibilidade em aplicações React",
-      "Colaboração direta com equipe de UX/UI para implementação pixel-perfect",
+    period: "2022 — 2024",
+    highlights: [
+      "Processos financeiros, de compras e de pessoas no Fluig, com integração ao Protheus.",
+      "Portais WCM como o AcqioFlex, o canal de denúncia e as consultas financeiras.",
+      "Componentes reutilizáveis, performance e acessibilidade em aplicações React.",
     ],
-    technologies: [
-      "Fluig",
-      "JavaScript",
-      "Java",
-      "PHP",
-      "jQuery",
-      "SQL",
-      "Git",
-      "Azure DevOps",
-    ],
+    stack: ["Fluig", "Protheus", "JavaScript", "React", "Java", "PHP", "SQL", "Azure DevOps"],
   },
   {
     company: "2Be Consulting",
     role: "Desenvolvedor Júnior",
-    period: "2021 – 2022",
-    description: [
-      "Desenvolvimento de soluções corporativas enterprise utilizando plataforma Fluig (TOTVS)",
-      "Implementação de processos BPMN 2.0 complexos para automação de fluxos de negócio",
-      "Criação de portais corporativos personalizados com foco em experiência do usuário",
-      "Integração de sistemas via API REST com arquitetura escalável",
+    period: "2021 — 2022",
+    highlights: [
+      "Processos BPMN 2.0 para automação de fluxos de negócio.",
+      "Portais corporativos personalizados, com foco na experiência do usuário.",
+      "Integração de sistemas via API REST.",
     ],
-    technologies: ["Fluig", "JavaScript", "jQuery", "BPMN", "API REST", "SQL"],
+    stack: ["Fluig", "JavaScript", "jQuery", "BPMN", "API REST", "SQL"],
   },
 ];
 
-/* --------------------------------------------------------- */
+/* ---------------------------------------------------------
+   Contact & footer
+   --------------------------------------------------------- */
 
-export type ProjectCategory =
-  | "Enterprise"
-  | "Process Automation"
-  | "Document Management"
-  | "Data Visualization";
+export const contact = {
+  title: { lead: "Vamos modelar o ", emphasis: "próximo processo", suffix: "?" } satisfies EmphasisLine,
+  summary:
+    "Conte o que você precisa: um processo novo, uma integração com o ERP ou um portal que merece outra cara. A mensagem chega direto no meu e-mail.",
+} as const;
 
-export interface Project {
-  title: string;
-  description: string;
-  technologies: string[];
-  category: ProjectCategory;
-  highlights: string[];
-  github?: string;
-  demo?: string;
-}
-
-export const projects: Project[] = [
-  {
-    title: "Portal Corporativo Integrado",
-    description:
-      "Portal corporativo completo desenvolvido em Fluig com integração de múltiplos sistemas via API REST, oferecendo dashboards customizados e gestão centralizada.",
-    technologies: ["Fluig", "JavaScript", "Java", "API REST", "SQL"],
-    category: "Enterprise",
-    highlights: [
-      "Integração com 5+ sistemas externos",
-      "Dashboard com métricas em tempo real",
-      "Autenticação SSO e controle de acesso granular",
-    ],
-  },
-  {
-    title: "Sistema de Gestão de Processos BPMN",
-    description:
-      "Solução completa para automação de processos empresariais com BPMN 2.0, reduzindo tempo de aprovação e aumentando a visibilidade dos fluxos.",
-    technologies: ["Fluig", "BPMN 2.0", "JavaScript", "Java"],
-    category: "Process Automation",
-    highlights: [
-      "Redução de 60% no tempo de aprovação",
-      "Interface intuitiva para acompanhamento de fluxos",
-      "Notificações automatizadas e SLA tracking",
-    ],
-  },
-  {
-    title: "Sistema de Aprovação de Documentos",
-    description:
-      "Plataforma para gerenciamento e aprovação de documentos corporativos com versionamento completo e trilha de auditoria.",
-    technologies: ["Fluig", "JavaScript", "React", "API REST"],
-    category: "Document Management",
-    highlights: [
-      "Workflow de aprovação multinível",
-      "Versionamento automático de documentos",
-      "Auditoria completa de todas as ações",
-    ],
-  },
-  {
-    title: "Dashboard de Indicadores KPI",
-    description:
-      "Painel de controle executivo com visualização de KPIs em tempo real, alimentado por integrações com múltiplas fontes de dados.",
-    technologies: ["React", "JavaScript", "SQL", "API REST"],
-    category: "Data Visualization",
-    highlights: [
-      "Visualizações interativas e responsivas",
-      "Atualização de dados em tempo real",
-      "Exportação de relatórios em PDF/Excel",
-    ],
-  },
-];
-
-export const categoryColors: Record<ProjectCategory, string> = {
-  Enterprise: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
-  "Process Automation":
-    "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-  "Document Management":
-    "bg-violet-500/10 text-violet-400 border border-violet-500/20",
-  "Data Visualization":
-    "bg-orange-500/10 text-orange-400 border border-orange-500/20",
-};
-
-export const stats = [
-  { label: "Anos de experiência", value: "3+" },
-  { label: "Projetos entregues", value: "20+" },
-  { label: "Tecnologias dominadas", value: "15+" },
-  { label: "Empresas atendidas", value: "3" },
-];
+export const colophon =
+  "Projetado e desenvolvido por Igor Oliveira. Tipografia em Instrument Serif, Inter e JetBrains Mono. Next.js na Vercel.";
